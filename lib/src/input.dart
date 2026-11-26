@@ -1,0 +1,60 @@
+import 'package:meta/meta.dart';
+
+/// {@template input}
+/// Base class for a form input holding a [value] and its [status].
+///
+/// [E] is the error type, usually `String`.
+///
+/// Subclasses provide [validators] and their own update methods, calling the
+/// single constructor. Equality is left to subclasses (freezed recommended).
+/// {@endtemplate}
+@immutable
+abstract class const Input<T, E>(
+  /// Current value.
+  final T value, {
+
+  /// Whether the value was modified by the user.
+  final InputStatus status = .pure,
+}) {
+  /// {@macro input}
+  this;
+
+  /// Validators run in order; the first error wins.
+  List<Validator<T, E>> get validators;
+
+  /// Whether the input is untouched.
+  bool get isPure => status == .pure;
+
+  /// Whether the input was modified.
+  bool get isDirty => status == .dirty;
+
+  /// The first validation error, or `null` when valid.
+  E? get error {
+    for (final validator in validators) {
+      final error = validator(value);
+      if (error != null) return error;
+    }
+    return null;
+  }
+
+  /// Whether [value] passes all [validators].
+  bool get isValid => error == null;
+
+  /// [error] once the input is dirty, otherwise `null`.
+  E? get displayError => isPure ? null : error;
+}
+
+/// Whether an [Input] was modified by the user.
+enum InputStatus {
+  /// Untouched, errors are not displayed.
+  pure,
+
+  /// Modified, errors are displayed.
+  dirty,
+}
+
+/// Returns an error of type [E] for [value], or `null` when it is valid.
+///
+/// Validators taking `T?` (e.g. from form_builder_validators) are assignable
+/// to `Validator<T, String>` as well.
+typedef Validator<T, E> = E? Function(T value);
