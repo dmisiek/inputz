@@ -1,5 +1,5 @@
 name: inputz
-description: A Very Good Project created by Very Good CLI.
+description: Type-safe form inputs with validation for Flutter.
 version: 0.1.0+1
 publish_to: none
 
@@ -8,8 +8,10 @@ environment:
   flutter: ^3.47.0
 
 dependencies:
+  equatable: ^2.1.0
   flutter:
     sdk: flutter
+  meta: ^1.19.0
 
 dev_dependencies:
   flutter_test:
