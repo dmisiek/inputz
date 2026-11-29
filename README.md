@@ -208,20 +208,20 @@ class const NameInput(super.value, {super.status})
 Add `InputzMixin` to your state and list the inputs that should count:
 
 - `inputs` is a regular getter, so you can include an input only when it's relevant (
-  `if (hasPets) pets`)
+  `if (notifyMe) email`)
 - you get `isValid`, `isPure` and `isDirty` for the whole form
 
 ```dart
 @immutable
 class const ProfileFormState({
   required final NameInput name,
-  required final CountInput pets,
-  final bool hasPets = false,
+  required final EmailInput email,
+  final bool notifyMe = false,
   final Submit<String> submit = const .initial(),
 }) with InputzMixin {
-  // pets are validated only when the user has any
+  // email is validated only when the user wants notifications
   @override
-  List<Inputz<dynamic, dynamic>> get inputs => [name, if (hasPets) pets];
+  List<Inputz<dynamic, dynamic>> get inputs => [name, if (notifyMe) email];
 }
 
 // state.isValid, state.isPure, state.isDirty
