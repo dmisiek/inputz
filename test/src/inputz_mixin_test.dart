@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:inputz/inputz.dart';
+import 'package:test/test.dart';
 
 import '../helpers/count_input.dart';
 

@@ -3,7 +3,7 @@
 [![style: very good analysis][very_good_analysis_badge]][very_good_analysis_link]
 [![License: MIT][license_badge]][license_link]
 
-Small, type-safe form inputs for Flutter. Each field of your form becomes a class that knows its
+Small, type-safe form inputs for Dart and Flutter. Each field of your form becomes a class that knows its
 value, whether the user touched it, and how to validate it:
 
 - you pick the error type: `String`, an enum, whatever
