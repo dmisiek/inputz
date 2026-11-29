@@ -9,15 +9,15 @@ import 'package:meta/meta.dart';
 /// Equality is left to subclasses (freezed recommended).
 /// {@endtemplate}
 @immutable
-abstract class const Inputz<T, E>(
+abstract class Inputz<T, E> {
+  /// {@macro input}
+  const Inputz(this.value, {this.status = .pure});
+
   /// Current value.
-  final T value, {
+  final T value;
 
   /// Whether the value was modified by the user.
-  final InputStatus status = .pure,
-}) {
-  /// {@macro input}
-  this;
+  final InputStatus status;
 
   /// Validators run in order; the first error wins.
   List<Validator<T, E>> get validators;

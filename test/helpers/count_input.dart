@@ -5,12 +5,14 @@ import 'package:meta/meta.dart';
 enum CountError { required, tooSmall, tooBig }
 
 @immutable
-class const CountInput(
-  super.value, {
-  super.status,
-  final int min = 0,
-  final int max = 100,
-}) extends Inputz<int?, CountError> with Equatable implements Updatable<int?> {
+class CountInput extends Inputz<int?, CountError>
+    with Equatable
+    implements Updatable<int?> {
+  const CountInput(super.value, {super.status, this.min = 0, this.max = 100});
+
+  final int min;
+  final int max;
+
   CountInput copyWith({
     int? Function()? value,
     InputStatus? status,

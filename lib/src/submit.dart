@@ -12,18 +12,18 @@ import 'package:equatable/equatable.dart';
 ///   // finished: handle success or error
 /// }
 /// ```
-sealed class const Submit<T>() with Equatable {
+sealed class Submit<T> with Equatable {
   /// Creates a [Submit].
-  this;
+  const Submit();
 
   /// Not submitted yet.
-  const factory initial() = SubmitInitial<T>;
+  const factory Submit.initial() = SubmitInitial<T>;
 
   /// Submission in progress.
-  const factory pending() = SubmitPending<T>;
+  const factory Submit.pending() = SubmitPending<T>;
 
   /// Submission finished with [result].
-  const factory result(T result) = SubmitResult<T>;
+  const factory Submit.result(T result) = SubmitResult<T>;
 
   /// Whether this is [SubmitInitial].
   bool get isInitial => this is SubmitInitial<T>;
@@ -39,21 +39,24 @@ sealed class const Submit<T>() with Equatable {
 }
 
 /// Not submitted yet.
-final class const SubmitInitial<T>() extends Submit<T> {
+final class SubmitInitial<T> extends Submit<T> {
   /// Creates a [SubmitInitial].
-  this;
+  const SubmitInitial();
 }
 
 /// Submission in progress.
-final class const SubmitPending<T>() extends Submit<T> {
+final class SubmitPending<T> extends Submit<T> {
   /// Creates a [SubmitPending].
-  this;
+  const SubmitPending();
 }
 
 /// Submission finished with [result].
-final class const SubmitResult<T>(@override final T result) extends Submit<T> {
+final class SubmitResult<T> extends Submit<T> {
   /// Creates a [SubmitResult].
-  this;
+  const SubmitResult(this.result);
+
+  @override
+  final T result;
 
   @override
   List<Object?> get props => [result];

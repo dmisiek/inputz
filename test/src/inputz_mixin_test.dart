@@ -3,11 +3,13 @@ import 'package:test/test.dart';
 
 import '../helpers/count_input.dart';
 
-class _FormState({
-  required final CountInput count,
-  required final CountInput limit,
-  final bool hasLimit = true,
-}) with InputzMixin {
+class _FormState with InputzMixin {
+  _FormState({required this.count, required this.limit, this.hasLimit = true});
+
+  final CountInput count;
+  final CountInput limit;
+  final bool hasLimit;
+
   @override
   List<Inputz<dynamic, dynamic>> get inputs => [count, if (hasLimit) limit];
 }
