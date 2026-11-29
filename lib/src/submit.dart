@@ -12,7 +12,7 @@ import 'package:equatable/equatable.dart';
 ///   // finished: handle success or error
 /// }
 /// ```
-sealed class const Submit<T>() extends Equatable {
+sealed class const Submit<T>() with Equatable {
   /// Creates a [Submit].
   this;
 
