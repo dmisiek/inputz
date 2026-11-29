@@ -48,7 +48,7 @@ your own:
   you don't repeat it in every input
 - implement `Updatable<T>`: every input must then have `update(value)`, which sets the value and
   marks it as dirty, so handlers don't repeat `copyWith(value: ..., status: .dirty)` and can't forget
-  the `.dirty`
+  the `.dirty`; you also get `toDirty()` for free
 - the recommended name is `Input`: short and unambiguous
 
 ```dart
@@ -79,8 +79,10 @@ Updating a field is now a single call, and the input becomes dirty on its own:
 emit(state.copyWith(name: state.name.update(event.value)));
 
 // on submit: show errors on untouched fields too
-emit(state.copyWith(name: state.name.update(state.name.value)));
+emit(state.copyWith(name: state.name.toDirty()));
 ```
+
+> Note: `toDirty()` is an extension, so it needs an extra import
 
 ### Equality
 

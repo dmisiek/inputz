@@ -43,4 +43,11 @@ void main() {
     expect(const CountInput(5), isNot(const CountInput(5).update(5)));
     expect(const CountInput(5), isNot(const CountInput(5).copyWith(max: 4)));
   });
+
+  test('toDirty keeps the value and shows error', () {
+    final input = const CountInput(101).toDirty();
+    expect(input.value, 101);
+    expect(input.isDirty, isTrue);
+    expect(input.displayError, CountError.tooBig);
+  });
 }

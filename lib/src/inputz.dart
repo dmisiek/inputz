@@ -61,8 +61,18 @@ typedef Validator<T, E> = E? Function(T value);
 
 /// Inputs that update their value and mark themselves as dirty in one call.
 ///
-/// Implement it in your app's base input; subclasses return their own type.
+/// Implement it in your app's base input; subclasses must return their own
+/// type from [update], which [ToDirty.toDirty] relies on.
 abstract interface class Updatable<T> {
+  /// Current value, provided by [Inputz].
+  T get value;
+
   /// Returns a copy with [value], marked as dirty.
   Updatable<T> update(T value);
+}
+
+/// Adds [toDirty] to every [Updatable] input.
+extension ToDirty<I extends Updatable<Object?>> on I {
+  /// Returns a dirty copy with the same value, e.g. to show errors on submit.
+  I toDirty() => update(value) as I;
 }
