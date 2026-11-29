@@ -10,7 +10,7 @@ class const CountInput(
   super.status,
   final int min = 0,
   final int max = 100,
-}) extends Input<int?, CountError> with Equatable {
+}) extends Inputz<int?, CountError> with Equatable implements Updatable<int?> {
   CountInput copyWith({
     int? Function()? value,
     InputStatus? status,
@@ -22,6 +22,9 @@ class const CountInput(
     min: min ?? this.min,
     max: max ?? this.max,
   );
+
+  @override
+  CountInput update(int? value) => copyWith(value: () => value, status: .dirty);
 
   @override
   List<Validator<int?, CountError>> get validators => [
