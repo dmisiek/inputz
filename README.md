@@ -227,7 +227,7 @@ class const ProfileFormState({
   required final NameInput name,
   required final EmailInput email,
   final bool notifyMe = false,
-  final Submit<String> submit = const .initial(),
+  final Submit<Result<String>> submit = const .initial(),
 }) with InputzMixin {
   // email is validated only when the user wants notifications
   @override
@@ -242,6 +242,14 @@ There's also `Submit<T>` for tracking the submit itself:
 - `.initial()`, `.pending()`, `.result(value)`
 - `isInitial`, `isPending`, `result`
 - equality comes from equatable, so it drops straight into your state
+- the recommended way is to use a non-nullable class as `T`, e.g. a `Result`, so `result` is `null`
+  only while there's no result yet:
+
+```dart
+if (state.submit.result case final result?) {
+  // finished: handle success or error
+}
+```
 
 [license_badge]: https://img.shields.io/badge/license-MIT-blue.svg
 

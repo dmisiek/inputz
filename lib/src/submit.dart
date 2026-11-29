@@ -1,6 +1,17 @@
 import 'package:equatable/equatable.dart';
 
 /// State of a form submission.
+///
+/// The recommended way is to use a non-nullable class as [T], e.g. a
+/// `Result`, so [result] is `null` only while there's no result yet:
+///
+/// ```dart
+/// final Submit<Result<String>> submit;
+///
+/// if (state.submit.result case final result?) {
+///   // finished: handle success or error
+/// }
+/// ```
 sealed class const Submit<T>() extends Equatable {
   /// Creates a [Submit].
   this;
