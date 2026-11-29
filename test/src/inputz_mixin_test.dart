@@ -21,6 +21,7 @@ void main() {
     expect(state.isPure, isTrue);
     expect(state.isDirty, isFalse);
     expect(state.isValid, isFalse);
+    expect(state.isNotValid, isTrue);
   });
 
   test('ignores inputs not selected', () {

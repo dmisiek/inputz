@@ -9,6 +9,9 @@ mixin InputzMixin {
   /// Whether all [inputs] are valid.
   bool get isValid => inputs.every((input) => input.isValid);
 
+  /// Whether any of [inputs] is invalid.
+  bool get isNotValid => !isValid;
+
   /// Whether all [inputs] are untouched.
   bool get isPure => inputs.every((input) => input.isPure);
 

@@ -12,6 +12,7 @@ void main() {
     expect(input.error, CountError.required);
     expect(input.displayError, isNull);
     expect(input.isValid, isFalse);
+    expect(input.isNotValid, isTrue);
   });
 
   test('shows error once dirty', () {

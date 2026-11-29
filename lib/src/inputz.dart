@@ -40,6 +40,9 @@ abstract class const Inputz<T, E>(
   /// Whether [value] passes all [validators].
   bool get isValid => error == null;
 
+  /// Whether [value] fails any of [validators].
+  bool get isNotValid => !isValid;
+
   /// [error] once the input is dirty, otherwise `null`.
   E? get displayError => isPure ? null : error;
 }
