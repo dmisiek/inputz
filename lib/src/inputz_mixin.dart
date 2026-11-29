@@ -1,10 +1,10 @@
-import 'package:inputz/src/input.dart';
+import 'package:inputz/src/inputz.dart';
 
 /// Aggregates validation of selected [inputs] in a form state.
 mixin InputzMixin {
   /// Inputs taken into account; select conditionally,
   /// e.g. `[name, if (hasPets) pets]`.
-  List<Input<dynamic, dynamic>> get inputs;
+  List<Inputz<dynamic, dynamic>> get inputs;
 
   /// Whether all [inputs] are valid.
   bool get isValid => inputs.every((input) => input.isValid);

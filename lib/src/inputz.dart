@@ -5,11 +5,11 @@ import 'package:meta/meta.dart';
 ///
 /// [E] is the error type, usually `String`.
 ///
-/// Subclasses provide [validators] and their own update methods, calling the
-/// single constructor. Equality is left to subclasses (freezed recommended).
+/// Subclasses provide [validators] and, optionally, implement [Updatable].
+/// Equality is left to subclasses (freezed recommended).
 /// {@endtemplate}
 @immutable
-abstract class const Input<T, E>(
+abstract class const Inputz<T, E>(
   /// Current value.
   final T value, {
 
@@ -44,7 +44,7 @@ abstract class const Input<T, E>(
   E? get displayError => isPure ? null : error;
 }
 
-/// Whether an [Input] was modified by the user.
+/// Whether an [Inputz] was modified by the user.
 enum InputStatus {
   /// Untouched, errors are not displayed.
   pure,
@@ -58,3 +58,11 @@ enum InputStatus {
 /// Validators taking `T?` (e.g. from form_builder_validators) are assignable
 /// to `Validator<T, String>` as well.
 typedef Validator<T, E> = E? Function(T value);
+
+/// Inputs that update their value and mark themselves as dirty in one call.
+///
+/// Implement it in your app's base input; subclasses return their own type.
+abstract interface class Updatable<T> {
+  /// Returns a copy with [value], marked as dirty.
+  Updatable<T> update(T value);
+}
