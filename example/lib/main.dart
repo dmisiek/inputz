@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:inputz_example/common/widgets/centered_content.dart';
+import 'package:inputz_example/features/contact/ui/contact_page.dart';
+import 'package:inputz_example/features/delivery/ui/delivery_page.dart';
+
+void main() => runApp(const App());
+
+class App extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'inputz example',
+      theme: ThemeData(
+        colorSchemeSeed: Colors.indigo,
+        appBarTheme: const AppBarTheme(centerTitle: true),
+      ),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.indigo,
+        brightness: Brightness.dark,
+        appBarTheme: const AppBarTheme(centerTitle: true),
+      ),
+      localizationsDelegates: const [FormBuilderLocalizations.delegate],
+      home: const _HomePage(),
+    );
+  }
+}
+
+class _HomePage extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('inputz example')),
+      body: CenteredContent(
+        child: ListView(
+          children: [
+            ListTile(
+              title: const Text('Contact'),
+              subtitle: const Text('A simple form'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _open(context, const ContactPage()),
+            ),
+            ListTile(
+              title: const Text('Delivery'),
+              subtitle: const Text('Fields depend on the delivery method'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _open(context, const DeliveryPage()),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+}
