@@ -1,13 +1,14 @@
 name: inputz
 description: Type-safe form inputs with validation for Dart and Flutter.
-version: 0.1.0+1
+repository: https://github.com/dmisiek/inputz
+version: 0.1.0
 publish_to: none
 
 environment:
   sdk: ^3.10.0
 
 dependencies:
-  equatable: ^3.0.0
+  equatable: ">=2.1.0 <4.0.0"
   meta: ^1.19.0
 
 dev_dependencies:
