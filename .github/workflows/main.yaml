@@ -38,5 +38,6 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - run: dart run build_runner build
       - run: dart format --set-exit-if-changed lib
       - run: flutter analyze --fatal-infos --fatal-warnings
