@@ -256,9 +256,10 @@ if (state.submit.result case final result?) {
 See inputz in use in the following examples (a Flutter app with flutter_bloc and freezed):
 
 - Contact form: a simple form with two text inputs and a submit
-  ([example/lib/contact](example/lib/contact))
+  ([example/lib/features/contact](example/lib/features/contact))
 - Delivery form: the fields depend on the selected delivery method (a plain enum, not an input),
-  while the email input is always there ([example/lib/delivery](example/lib/delivery))
+  while the email input is always there
+  ([example/lib/features/delivery](example/lib/features/delivery))
 
 [license_badge]: https://img.shields.io/badge/license-MIT-blue.svg
 
