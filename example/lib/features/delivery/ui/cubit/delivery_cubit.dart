@@ -69,19 +69,17 @@ class DeliveryCubit(final DeliveryRepository _repository)
   }
 
   Future<void> _submit() async {
+    final email = state.email.value;
+
     emit(state.copyWith(submit: const .pending()));
     final orderNumber = await _repository.order(
-      email: state.email.value,
+      email: email,
       payload: state.details.toPayload(),
       taxId: state.invoice ? state.taxId.value : null,
     );
     if (isClosed) return;
 
-    emit(
-      state.copyWith(
-        submit: .result('Order $orderNumber sent to ${state.email.value}'),
-      ),
-    );
+    emit(state.copyWith(submit: .result('Order $orderNumber sent to $email')));
   }
 
   void _updateDetails<T extends DeliveryFormState>(

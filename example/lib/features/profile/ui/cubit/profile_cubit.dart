@@ -40,13 +40,15 @@ class ProfileCubit(final ProfileRepository _repository)
   }
 
   Future<void> _submit() async {
+    final name = state.name.value;
+
     emit(state.copyWith(submit: const .pending()));
     await _repository.save(
-      name: state.name.value,
+      name: name,
       email: state.notifyMe ? state.email.value : null,
     );
     if (isClosed) return;
 
-    emit(state.copyWith(submit: .result('Profile saved, ${state.name.value}')));
+    emit(state.copyWith(submit: .result('Profile saved, $name')));
   }
 }
