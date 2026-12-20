@@ -2,31 +2,31 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:inputz_example/common/widgets/centered_content.dart';
 import 'package:inputz_example/common/widgets/input_text_field.dart';
 import 'package:inputz_example/common/widgets/submit_button.dart';
-import 'package:inputz_example/features/contact/infrastructure/contact_repository.dart';
-import 'package:inputz_example/features/contact/ui/cubit/contact_cubit.dart';
+import 'package:inputz_example/features/profile/infrastructure/profile_repository.dart';
+import 'package:inputz_example/features/profile/ui/cubit/profile_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ContactPage extends StatelessWidget {
+class ProfilePage extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ContactCubit(ContactRepository()),
-      child: const _ContactView(),
+      create: (_) => ProfileCubit(ProfileRepository()),
+      child: const _ProfileView(),
     );
   }
 }
 
-class _ContactView extends StatelessWidget {
+class _ProfileView extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.watch<ContactCubit>();
+    final cubit = context.watch<ProfileCubit>();
     final state = cubit.state;
 
-    return BlocListener<ContactCubit, ContactState>(
+    return BlocListener<ProfileCubit, ProfileFormState>(
       listenWhen: (previous, current) => previous.submit != current.submit,
       listener: (context, state) {
         if (state.submit.result case final message?) {
@@ -35,7 +35,7 @@ class _ContactView extends StatelessWidget {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Contact')),
+        appBar: AppBar(title: const Text('Profile')),
         body: CenteredContent(
           child: ListView(
             padding: const EdgeInsets.all(16),
@@ -45,13 +45,25 @@ class _ContactView extends StatelessWidget {
                 label: 'Name',
                 onChanged: (value) => cubit.handleEvent(.nameChanged(value)),
               ),
-              const SizedBox(height: 16),
-              InputTextField(
-                input: state.message,
-                label: 'Message',
-                maxLines: 4,
-                onChanged: (value) => cubit.handleEvent(.messageChanged(value)),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: .zero,
+                title: const Text('Notify me by email'),
+                value: state.notifyMe,
+                onChanged: (value) =>
+                    cubit.handleEvent(.notifyMeChanged(enabled: value)),
               ),
+              if (state.notifyMe)
+                Padding(
+                  padding: const .only(top: 8),
+                  child: InputTextField(
+                    input: state.email,
+                    label: 'Email',
+                    keyboardType: TextInputType.emailAddress,
+                    onChanged: (value) =>
+                        cubit.handleEvent(.emailChanged(value)),
+                  ),
+                ),
               const SizedBox(height: 24),
               SubmitButton(
                 submit: state.submit,
