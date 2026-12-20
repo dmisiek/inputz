@@ -25,6 +25,8 @@ jobs:
       min_coverage: 95
       # The example is a Flutter app, checked by the job below.
       no_example: true
+      # The example uses a newer language version, so it's formatted below.
+      format_directories: "lib test"
 
   example:
     runs-on: ubuntu-latest
