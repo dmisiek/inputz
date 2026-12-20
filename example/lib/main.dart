@@ -3,6 +3,7 @@ import 'package:inputz_example/common/widgets/centered_content.dart';
 import 'package:inputz_example/features/contact/ui/contact_page.dart';
 import 'package:inputz_example/features/delivery/ui/delivery_page.dart';
 import 'package:inputz_example/features/pricing/ui/pricing_page.dart';
+import 'package:inputz_example/features/survey_builder/ui/survey_builder_page.dart';
 import 'package:inputz_example/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,6 +62,12 @@ class _HomePage extends StatelessWidget {
               subtitle: const Text('Fields update each other'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(context, const PricingPage()),
+            ),
+            ListTile(
+              title: const Text('Survey builder'),
+              subtitle: const Text('Questions and answers validated together'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _open(context, const SurveyBuilderPage()),
             ),
           ],
         ),
