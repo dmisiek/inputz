@@ -1,14 +1,15 @@
 # inputz example
 
 A Flutter app with four forms built on `inputz`, `flutter_bloc`, `freezed` and
-`form_builder_validators`:
+`form_builder_validators`, from a basic form to a dynamic one:
 
-- **Contact**: a simple form with two text inputs
-- **Delivery**: the fields of each delivery method live in their own variant of a sealed class,
-  and a switch adds a tax ID input to the validation only while it's on
-- **Pricing**: quantity, unit price and total price update each other
-- **Survey builder**: questions and answers can be added and removed, and a group input checks
-  that a question has at least two answers and that they differ
+- **Profile** (basic form): text inputs with validation, form-level validity and submit state; the
+  email is validated only while notifications are on
+- **Delivery** (dependent fields): the selected delivery method decides which fields are shown and
+  validated
+- **Pricing** (values set from code): quantity, unit price and total price recalculate one another
+- **Survey builder** (dynamic form): questions and answers are added and removed by the user, and
+  group inputs enforce rules across a list, using custom validators with translated messages
 
 Run it:
 

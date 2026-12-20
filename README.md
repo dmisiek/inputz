@@ -283,17 +283,23 @@ final answers = [...state.answers.value, const AnswerInput('')];
 emit(state.copyWith(answers: state.answers.update(answers)));
 ```
 
-## Example
+## Examples
 
-See inputz in use in the following examples (a Flutter app with flutter_bloc and freezed):
+To see the snippets above in a real app, check the [example](example) app. It uses inputz with
+flutter_bloc and freezed, from a basic form to a dynamic one:
 
-- Contact form: a simple form with two text inputs and a submit
-  ([example/lib/features/contact](example/lib/features/contact))
-- Delivery form: the fields of each delivery method live in their own variant of a sealed class,
-  and a switch adds a tax ID input to the validation only while it's on
+- **Profile** (basic form): text inputs validated with form_builder_validators, form-level validity
+  and submit state, and an email that's validated only while notifications are on
+  ([example/lib/features/profile](example/lib/features/profile))
+- **Delivery** (dependent fields): the selected delivery method decides which fields are shown and
+  validated, with each method's inputs in its own variant of a sealed form state
   ([example/lib/features/delivery](example/lib/features/delivery))
-- Pricing form: quantity, unit price and total price update each other, so a value is set by
-  code, not only typed ([example/lib/features/pricing](example/lib/features/pricing))
+- **Pricing** (values set from code): quantity, unit price and total price recalculate one
+  another, so inputs are updated programmatically, not only by typing
+  ([example/lib/features/pricing](example/lib/features/pricing))
+- **Survey builder** (dynamic form): users add and remove questions and answers, and group inputs
+  enforce rules across a list, such as at least two distinct answers, using custom validators with
+  translated messages ([example/lib/features/survey_builder](example/lib/features/survey_builder))
 
 [license_badge]: https://img.shields.io/badge/license-MIT-blue.svg
 

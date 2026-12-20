@@ -47,25 +47,25 @@ class _HomePage extends StatelessWidget {
           children: [
             ListTile(
               title: const Text('Profile'),
-              subtitle: const Text('A simple form'),
+              subtitle: const Text('Basic form with validation and submit'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(context, const ProfilePage()),
             ),
             ListTile(
               title: const Text('Delivery'),
-              subtitle: const Text('Fields depend on the delivery method'),
+              subtitle: const Text('Fields depend on the selected method'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(context, const DeliveryPage()),
             ),
             ListTile(
               title: const Text('Pricing'),
-              subtitle: const Text('Fields update each other'),
+              subtitle: const Text('Values set from code'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(context, const PricingPage()),
             ),
             ListTile(
               title: const Text('Survey builder'),
-              subtitle: const Text('Questions and answers validated together'),
+              subtitle: const Text('Lists and groups added by the user'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(context, const SurveyBuilderPage()),
             ),
