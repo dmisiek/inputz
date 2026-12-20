@@ -15,7 +15,7 @@ abstract class ProfileFormState with _$ProfileFormState, InputzMixin {
   @override
   List<Inputz<dynamic, dynamic>> get inputs => [name, if (notifyMe) email];
 
-  /// Shows errors on untouched fields too.
+  /// Shows errors on untouched fields of the visible inputs only.
   ProfileFormState markAllAsDirty() =>
-      copyWith(name: name.toDirty(), email: email.toDirty());
+      copyWith(name: name.toDirty(), email: notifyMe ? email.toDirty() : email);
 }
