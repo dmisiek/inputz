@@ -25,6 +25,7 @@ class _ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.watch<ProfileCubit>();
     final state = cubit.state;
+    final enabled = !state.submit.isPending;
 
     return BlocListener<ProfileCubit, ProfileState>(
       listenWhen: (previous, current) => previous.submit != current.submit,
@@ -43,6 +44,7 @@ class _ProfileView extends StatelessWidget {
               InputTextField(
                 input: state.name,
                 label: 'Name',
+                enabled: enabled,
                 onChanged: (value) => cubit.handleEvent(.nameChanged(value)),
               ),
               const SizedBox(height: 8),
@@ -50,8 +52,10 @@ class _ProfileView extends StatelessWidget {
                 contentPadding: .zero,
                 title: const Text('Notify me by email'),
                 value: state.notifyMe,
-                onChanged: (value) =>
-                    cubit.handleEvent(.notifyMeChanged(enabled: value)),
+                onChanged: enabled
+                    ? (value) =>
+                          cubit.handleEvent(.notifyMeChanged(enabled: value))
+                    : null,
               ),
               if (state.notifyMe)
                 Padding(
@@ -59,6 +63,7 @@ class _ProfileView extends StatelessWidget {
                   child: InputTextField(
                     input: state.email,
                     label: 'Email',
+                    enabled: enabled,
                     keyboardType: TextInputType.emailAddress,
                     onChanged: (value) =>
                         cubit.handleEvent(.emailChanged(value)),

@@ -21,6 +21,8 @@ class DeliveryCubit(final DeliveryRepository _repository)
   this : super(const DeliveryState());
 
   void handleEvent(DeliveryEvent event) {
+    if (state.submit.isPending) return;
+
     switch (event) {
       case _DeliveryEmailChanged(:final value):
         emit(state.copyWith(email: state.email.update(value)));
@@ -58,8 +60,6 @@ class DeliveryCubit(final DeliveryRepository _repository)
         emit(state.copyWith(taxId: state.taxId.update(value)));
 
       case _DeliverySubmitted():
-        if (state.submit.isPending) return;
-
         if (state.isValid) {
           unawaited(_submit());
         } else {

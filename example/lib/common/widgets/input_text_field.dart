@@ -11,6 +11,7 @@ class InputTextField extends StatefulWidget {
     required this.onChanged,
     this.keyboardType,
     this.maxLines = 1,
+    this.enabled = true,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class InputTextField extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final TextInputType? keyboardType;
   final int? maxLines;
+  final bool enabled;
 
   @override
   State<InputTextField> createState() => _InputTextFieldState();
@@ -50,6 +52,7 @@ class _InputTextFieldState extends State<InputTextField> {
     return TextField(
       controller: _controller,
       onChanged: widget.onChanged,
+      enabled: widget.enabled,
       keyboardType: widget.keyboardType,
       maxLines: widget.maxLines,
       decoration: InputDecoration(

@@ -27,6 +27,7 @@ class _DeliveryView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.watch<DeliveryCubit>();
     final state = cubit.state;
+    final enabled = !state.submit.isPending;
 
     return BlocListener<DeliveryCubit, DeliveryState>(
       listenWhen: (previous, current) => previous.submit != current.submit,
@@ -45,6 +46,7 @@ class _DeliveryView extends StatelessWidget {
               InputTextField(
                 input: state.email,
                 label: 'Email',
+                enabled: enabled,
                 keyboardType: .emailAddress,
                 onChanged: (value) => cubit.handleEvent(.emailChanged(value)),
               ),
@@ -55,14 +57,22 @@ class _DeliveryView extends StatelessWidget {
                     ButtonSegment(value: method, label: Text(method.label)),
                 ],
                 selected: {state.details.method},
-                onSelectionChanged: (selection) =>
-                    cubit.handleEvent(.methodChanged(selection.single)),
+                onSelectionChanged: enabled
+                    ? (selection) =>
+                          cubit.handleEvent(.methodChanged(selection.single))
+                    : null,
               ),
               const SizedBox(height: 24),
               switch (state.details) {
-                final CourierFormState details => _CourierFormView(details),
+                final CourierFormState details => _CourierFormView(
+                  details,
+                  enabled: enabled,
+                  onEvent: cubit.handleEvent,
+                ),
                 final ParcelLockerFormState details => _ParcelLockerFormView(
                   details,
+                  enabled: enabled,
+                  onEvent: cubit.handleEvent,
                 ),
                 PickupFormState() => const Text(
                   'Pick up your order in our store, no address needed.',
@@ -73,8 +83,10 @@ class _DeliveryView extends StatelessWidget {
                 contentPadding: .zero,
                 title: const Text('I need an invoice'),
                 value: state.invoice,
-                onChanged: (value) =>
-                    cubit.handleEvent(.invoiceChanged(enabled: value)),
+                onChanged: enabled
+                    ? (value) =>
+                          cubit.handleEvent(.invoiceChanged(enabled: value))
+                    : null,
               ),
               if (state.invoice)
                 Padding(
@@ -82,7 +94,8 @@ class _DeliveryView extends StatelessWidget {
                   child: InputTextField(
                     input: state.taxId,
                     label: 'Tax ID',
-                    keyboardType: TextInputType.number,
+                    enabled: enabled,
+                    keyboardType: .number,
                     onChanged: (value) =>
                         cubit.handleEvent(.taxIdChanged(value)),
                   ),
@@ -101,33 +114,36 @@ class _DeliveryView extends StatelessWidget {
 }
 
 class _CourierFormView extends StatelessWidget {
-  const new(this.details);
+  const new(this.details, {required this.enabled, required this.onEvent});
 
   final CourierFormState details;
+  final bool enabled;
+  final void Function(DeliveryEvent event) onEvent;
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<DeliveryCubit>();
-
     return Column(
       children: [
         InputTextField(
           input: details.street,
           label: 'Street',
-          onChanged: (value) => cubit.handleEvent(.streetChanged(value)),
+          enabled: enabled,
+          onChanged: (value) => onEvent(.streetChanged(value)),
         ),
         const SizedBox(height: 16),
         InputTextField(
           input: details.postalCode,
           label: 'Postal code',
+          enabled: enabled,
           keyboardType: TextInputType.number,
-          onChanged: (value) => cubit.handleEvent(.postalCodeChanged(value)),
+          onChanged: (value) => onEvent(.postalCodeChanged(value)),
         ),
         const SizedBox(height: 16),
         InputTextField(
           input: details.city,
           label: 'City',
-          onChanged: (value) => cubit.handleEvent(.cityChanged(value)),
+          enabled: enabled,
+          onChanged: (value) => onEvent(.cityChanged(value)),
         ),
       ],
     );
@@ -135,17 +151,19 @@ class _CourierFormView extends StatelessWidget {
 }
 
 class _ParcelLockerFormView extends StatelessWidget {
-  const new(this.details);
+  const new(this.details, {required this.enabled, required this.onEvent});
 
   final ParcelLockerFormState details;
+  final bool enabled;
+  final void Function(DeliveryEvent event) onEvent;
 
   @override
   Widget build(BuildContext context) {
     return InputTextField(
       input: details.lockerCode,
       label: 'Locker code',
-      onChanged: (value) =>
-          context.read<DeliveryCubit>().handleEvent(.lockerCodeChanged(value)),
+      enabled: enabled,
+      onChanged: (value) => onEvent(.lockerCodeChanged(value)),
     );
   }
 }

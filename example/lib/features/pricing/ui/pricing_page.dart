@@ -25,6 +25,7 @@ class _PricingView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.watch<PricingCubit>();
     final state = cubit.state;
+    final enabled = !state.submit.isPending;
 
     return BlocListener<PricingCubit, PricingState>(
       listenWhen: (previous, current) => previous.submit != current.submit,
@@ -43,6 +44,7 @@ class _PricingView extends StatelessWidget {
               InputTextField(
                 input: state.quantity,
                 label: 'Quantity',
+                enabled: enabled,
                 keyboardType: TextInputType.number,
                 onChanged: (value) =>
                     cubit.handleEvent(.quantityChanged(value)),
@@ -51,6 +53,7 @@ class _PricingView extends StatelessWidget {
               InputTextField(
                 input: state.unitPrice,
                 label: 'Unit price',
+                enabled: enabled,
                 keyboardType: const .numberWithOptions(decimal: true),
                 onChanged: (value) =>
                     cubit.handleEvent(.unitPriceChanged(value)),
@@ -59,6 +62,7 @@ class _PricingView extends StatelessWidget {
               InputTextField(
                 input: state.totalPrice,
                 label: 'Total price',
+                enabled: enabled,
                 keyboardType: const .numberWithOptions(decimal: true),
                 onChanged: (value) =>
                     cubit.handleEvent(.totalPriceChanged(value)),

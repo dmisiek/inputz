@@ -26,6 +26,7 @@ class _SurveyBuilderView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.watch<SurveyBuilderCubit>();
     final state = cubit.state;
+    final enabled = !state.submit.isPending;
 
     return BlocListener<SurveyBuilderCubit, SurveyBuilderState>(
       listenWhen: (previous, current) => previous.submit != current.submit,
@@ -44,6 +45,7 @@ class _SurveyBuilderView extends StatelessWidget {
               InputTextField(
                 input: state.title,
                 label: 'Survey title',
+                enabled: enabled,
                 onChanged: (value) => cubit.handleEvent(.titleChanged(value)),
               ),
               const SizedBox(height: 16),
@@ -52,14 +54,21 @@ class _SurveyBuilderView extends StatelessWidget {
                 Padding(
                   key: ValueKey(question.id),
                   padding: const .only(bottom: 16),
-                  child: _QuestionFormView(index, question),
+                  child: _QuestionFormView(
+                    index,
+                    question,
+                    enabled: enabled,
+                    onEvent: cubit.handleEvent,
+                  ),
                 ),
               if (state.questions.displayError case final error?)
                 _GroupError(error),
               Align(
                 alignment: .centerLeft,
                 child: OutlinedButton.icon(
-                  onPressed: () => cubit.handleEvent(const .questionAdded()),
+                  onPressed: enabled
+                      ? () => cubit.handleEvent(const .questionAdded())
+                      : null,
                   icon: const Icon(Icons.add),
                   label: const Text('Add question'),
                 ),
@@ -78,10 +87,17 @@ class _SurveyBuilderView extends StatelessWidget {
 }
 
 class _QuestionFormView extends StatelessWidget {
-  const new(this.index, this.question);
+  const new(
+    this.index,
+    this.question, {
+    required this.enabled,
+    required this.onEvent,
+  });
 
   final int index;
   final QuestionFormState question;
+  final bool enabled;
+  final void Function(SurveyBuilderEvent event) onEvent;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +114,12 @@ class _QuestionFormView extends StatelessWidget {
                   borderRadius: const .all(.circular(12)),
                   side: BorderSide(color: Theme.of(context).colorScheme.error),
                 ),
-          child: _QuestionCardContent(index, question),
+          child: _QuestionCardContent(
+            index,
+            question,
+            enabled: enabled,
+            onEvent: onEvent,
+          ),
         ),
         if (error != null) _GroupError(error),
       ],
@@ -107,15 +128,20 @@ class _QuestionFormView extends StatelessWidget {
 }
 
 class _QuestionCardContent extends StatelessWidget {
-  const new(this.index, this.question);
+  const new(
+    this.index,
+    this.question, {
+    required this.enabled,
+    required this.onEvent,
+  });
 
   final int index;
   final QuestionFormState question;
+  final bool enabled;
+  final void Function(SurveyBuilderEvent event) onEvent;
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<SurveyBuilderCubit>();
-
     return Padding(
       padding: const .all(16),
       child: Column(
@@ -127,13 +153,16 @@ class _QuestionCardContent extends StatelessWidget {
                 child: InputTextField(
                   input: question.text,
                   label: 'Question ${index + 1}',
+                  enabled: enabled,
                   onChanged: (value) =>
-                      cubit.handleEvent(.questionTextChanged(index, value)),
+                      onEvent(.questionTextChanged(index, value)),
                 ),
               ),
               IconButton(
                 tooltip: 'Remove question',
-                onPressed: () => cubit.handleEvent(.questionRemoved(index)),
+                onPressed: enabled
+                    ? () => onEvent(.questionRemoved(index))
+                    : null,
                 icon: const Icon(Icons.delete_outline),
               ),
             ],
@@ -149,15 +178,16 @@ class _QuestionCardContent extends StatelessWidget {
                     child: InputTextField(
                       input: answer,
                       label: 'Answer ${answerIndex + 1}',
-                      onChanged: (value) => cubit.handleEvent(
-                        .answerChanged(index, answerIndex, value),
-                      ),
+                      enabled: enabled,
+                      onChanged: (value) =>
+                          onEvent(.answerChanged(index, answerIndex, value)),
                     ),
                   ),
                   IconButton(
                     tooltip: 'Remove answer',
-                    onPressed: () =>
-                        cubit.handleEvent(.answerRemoved(index, answerIndex)),
+                    onPressed: enabled
+                        ? () => onEvent(.answerRemoved(index, answerIndex))
+                        : null,
                     icon: const Icon(Icons.close),
                   ),
                 ],
@@ -166,7 +196,7 @@ class _QuestionCardContent extends StatelessWidget {
           Align(
             alignment: .centerLeft,
             child: TextButton.icon(
-              onPressed: () => cubit.handleEvent(.answerAdded(index)),
+              onPressed: enabled ? () => onEvent(.answerAdded(index)) : null,
               icon: const Icon(Icons.add),
               label: const Text('Add answer'),
             ),

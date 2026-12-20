@@ -18,6 +18,8 @@ class ProfileCubit(final ProfileRepository _repository)
   this : super(const ProfileState());
 
   void handleEvent(ProfileEvent event) {
+    if (state.submit.isPending) return;
+
     switch (event) {
       case _ProfileNameChanged(:final value):
         emit(state.copyWith(name: state.name.update(value)));
@@ -29,8 +31,6 @@ class ProfileCubit(final ProfileRepository _repository)
         emit(state.copyWith(notifyMe: enabled));
 
       case _ProfileSubmitted():
-        if (state.submit.isPending) return;
-
         if (state.isValid) {
           unawaited(_submit());
         } else {

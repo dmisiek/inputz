@@ -20,6 +20,8 @@ class PricingCubit(final PricingRepository _repository)
   final _calculator = PricingCalculator();
 
   void handleEvent(PricingEvent event) {
+    if (state.submit.isPending) return;
+
     switch (event) {
       case _PricingQuantityChanged(:final value):
         _recalculate(
@@ -40,8 +42,6 @@ class PricingCubit(final PricingRepository _repository)
         );
 
       case _PricingSubmitted():
-        if (state.submit.isPending) return;
-
         if (state.isValid) {
           unawaited(_submit());
         } else {

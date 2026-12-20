@@ -20,6 +20,8 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
   this : super(const SurveyBuilderState());
 
   void handleEvent(SurveyBuilderEvent event) {
+    if (state.submit.isPending) return;
+
     switch (event) {
       case _SurveyTitleChanged(:final value):
         emit(state.copyWith(title: state.title.update(value)));
@@ -62,8 +64,6 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
         );
 
       case _SurveySubmitted():
-        if (state.submit.isPending) return;
-
         if (state.isValid) {
           unawaited(_submit());
         } else {
