@@ -23,10 +23,10 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
     if (state.submit.isPending) return;
 
     switch (event) {
-      case _SurveyTitleChanged(:final value):
+      case _TitleChanged(:final value):
         emit(state.copyWith(title: state.title.update(value)));
 
-      case _SurveyQuestionAdded():
+      case _QuestionAdded():
         _updateQuestions(
           (questions) => [
             ...questions,
@@ -36,16 +36,16 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
           ],
         );
 
-      case _SurveyQuestionRemoved(:final question):
+      case _QuestionRemoved(:final question):
         _updateQuestions((questions) => [...questions]..removeAt(question));
 
-      case _SurveyQuestionTextChanged(:final question, :final value):
+      case _QuestionTextChanged(:final question, :final value):
         _updateQuestion(
           question,
           (question) => question.copyWith(text: question.text.update(value)),
         );
 
-      case _SurveyAnswerAdded(:final question):
+      case _AnswerAdded(:final question):
         _updateAnswers(
           question,
           (answers) => [
@@ -54,16 +54,16 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
           ],
         );
 
-      case _SurveyAnswerRemoved(:final question, :final answer):
+      case _AnswerRemoved(:final question, :final answer):
         _updateAnswers(question, (answers) => [...answers]..removeAt(answer));
 
-      case _SurveyAnswerChanged(:final question, :final answer, :final value):
+      case _AnswerChanged(:final question, :final answer, :final value):
         _updateAnswers(
           question,
           (answers) => [...answers]..[answer] = answers[answer].update(value),
         );
 
-      case _SurveySubmitted():
+      case _Submitted():
         if (state.isValid) {
           unawaited(_submit());
         } else {

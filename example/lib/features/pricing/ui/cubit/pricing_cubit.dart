@@ -23,25 +23,25 @@ class PricingCubit(final PricingRepository _repository)
     if (state.submit.isPending) return;
 
     switch (event) {
-      case _PricingQuantityChanged(:final value):
+      case _QuantityChanged(:final value):
         _recalculate(
           state.copyWith(quantity: state.quantity.update(value)),
           changedField: .quantity,
         );
 
-      case _PricingUnitPriceChanged(:final value):
+      case _UnitPriceChanged(:final value):
         _recalculate(
           state.copyWith(unitPrice: state.unitPrice.update(value)),
           changedField: .unitPrice,
         );
 
-      case _PricingTotalPriceChanged(:final value):
+      case _TotalPriceChanged(:final value):
         _recalculate(
           state.copyWith(totalPrice: state.totalPrice.update(value)),
           changedField: .totalPrice,
         );
 
-      case _PricingSubmitted():
+      case _Submitted():
         if (state.isValid) {
           unawaited(_submit());
         } else {

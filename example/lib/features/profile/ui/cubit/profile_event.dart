@@ -2,12 +2,11 @@ part of 'profile_cubit.dart';
 
 @freezed
 sealed class ProfileEvent with _$ProfileEvent {
-  const factory nameChanged(String value) = _ProfileNameChanged;
+  const factory nameChanged(String value) = _NameChanged;
 
-  const factory emailChanged(String value) = _ProfileEmailChanged;
+  const factory emailChanged(String value) = _EmailChanged;
 
-  const factory notifyMeChanged({required bool enabled}) =
-      _ProfileNotifyMeChanged;
+  const factory notifyMeChanged({required bool enabled}) = _NotifyMeChanged;
 
-  const factory submitted() = _ProfileSubmitted;
+  const factory submitted() = _Submitted;
 }

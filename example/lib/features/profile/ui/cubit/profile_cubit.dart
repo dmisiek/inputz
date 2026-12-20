@@ -21,16 +21,16 @@ class ProfileCubit(final ProfileRepository _repository)
     if (state.submit.isPending) return;
 
     switch (event) {
-      case _ProfileNameChanged(:final value):
+      case _NameChanged(:final value):
         emit(state.copyWith(name: state.name.update(value)));
 
-      case _ProfileEmailChanged(:final value):
+      case _EmailChanged(:final value):
         emit(state.copyWith(email: state.email.update(value)));
 
-      case _ProfileNotifyMeChanged(:final enabled):
+      case _NotifyMeChanged(:final enabled):
         emit(state.copyWith(notifyMe: enabled));
 
-      case _ProfileSubmitted():
+      case _Submitted():
         if (state.isValid) {
           unawaited(_submit());
         } else {
