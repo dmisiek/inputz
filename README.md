@@ -223,7 +223,7 @@ Add `InputzMixin` to your state and list the inputs that should count:
 
 ```dart
 @immutable
-class const ProfileFormState({
+class const ProfileState({
   required final NameInput name,
   required final EmailInput email,
   final bool notifyMe = false,

@@ -1,13 +1,13 @@
 part of 'profile_cubit.dart';
 
 @freezed
-abstract class ProfileFormState with _$ProfileFormState, InputzMixin {
+abstract class ProfileState with _$ProfileState, InputzMixin {
   const factory({
     @Default(NameInput('')) NameInput name,
     @Default(EmailInput('')) EmailInput email,
     @Default(false) bool notifyMe,
     @Default(Submit<String>.initial()) Submit<String> submit,
-  }) = _ProfileFormState;
+  }) = _ProfileState;
 
   const new _();
 
@@ -16,6 +16,6 @@ abstract class ProfileFormState with _$ProfileFormState, InputzMixin {
   List<Inputz<dynamic, dynamic>> get inputs => [name, if (notifyMe) email];
 
   /// Shows errors on untouched fields of the visible inputs only.
-  ProfileFormState markAllAsDirty() =>
+  ProfileState markAllAsDirty() =>
       copyWith(name: name.toDirty(), email: notifyMe ? email.toDirty() : email);
 }

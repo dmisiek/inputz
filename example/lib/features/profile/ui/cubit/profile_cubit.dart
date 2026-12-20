@@ -11,11 +11,11 @@ part 'profile_cubit.freezed.dart';
 
 part 'profile_event.dart';
 
-part 'profile_form_state.dart';
+part 'profile_state.dart';
 
 class ProfileCubit(final ProfileRepository _repository)
-    extends Cubit<ProfileFormState> {
-  this : super(const ProfileFormState());
+    extends Cubit<ProfileState> {
+  this : super(const ProfileState());
 
   void handleEvent(ProfileEvent event) {
     switch (event) {

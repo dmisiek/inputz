@@ -26,7 +26,7 @@ class _ProfileView extends StatelessWidget {
     final cubit = context.watch<ProfileCubit>();
     final state = cubit.state;
 
-    return BlocListener<ProfileCubit, ProfileFormState>(
+    return BlocListener<ProfileCubit, ProfileState>(
       listenWhen: (previous, current) => previous.submit != current.submit,
       listener: (context, state) {
         if (state.submit.result case final message?) {
