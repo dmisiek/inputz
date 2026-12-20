@@ -6,6 +6,7 @@ import 'package:inputz/inputz.dart';
 import 'package:inputz_example/common/models/email_input.dart';
 import 'package:inputz_example/features/delivery/infrastructure/delivery_payload.dart';
 import 'package:inputz_example/features/delivery/infrastructure/delivery_repository.dart';
+import 'package:inputz_example/features/delivery/ui/models/delivery_form_state.dart';
 import 'package:inputz_example/features/delivery/ui/models/delivery_inputs.dart';
 import 'package:inputz_example/features/delivery/ui/models/delivery_method.dart';
 
@@ -25,19 +26,36 @@ class DeliveryCubit(final DeliveryRepository _repository)
         emit(state.copyWith(email: state.email.update(value)));
 
       case _DeliveryMethodChanged(:final method):
-        emit(state.copyWith(method: method));
+        if (method == state.details.method) return;
+        emit(state.copyWith(details: .empty(method)));
 
       case _DeliveryStreetChanged(:final value):
-        emit(state.copyWith(street: state.street.update(value)));
+        _updateDetails<CourierFormState>(
+          (details) => details.copyWith(street: details.street.update(value)),
+        );
 
       case _DeliveryPostalCodeChanged(:final value):
-        emit(state.copyWith(postalCode: state.postalCode.update(value)));
+        _updateDetails<CourierFormState>(
+          (details) =>
+              details.copyWith(postalCode: details.postalCode.update(value)),
+        );
 
       case _DeliveryCityChanged(:final value):
-        emit(state.copyWith(city: state.city.update(value)));
+        _updateDetails<CourierFormState>(
+          (details) => details.copyWith(city: details.city.update(value)),
+        );
 
       case _DeliveryLockerCodeChanged(:final value):
-        emit(state.copyWith(lockerCode: state.lockerCode.update(value)));
+        _updateDetails<ParcelLockerFormState>(
+          (details) =>
+              details.copyWith(lockerCode: details.lockerCode.update(value)),
+        );
+
+      case _DeliveryInvoiceChanged(:final enabled):
+        emit(state.copyWith(invoice: enabled));
+
+      case _DeliveryTaxIdChanged(:final value):
+        emit(state.copyWith(taxId: state.taxId.update(value)));
 
       case _DeliverySubmitted():
         if (state.submit.isPending) return;
@@ -54,7 +72,8 @@ class DeliveryCubit(final DeliveryRepository _repository)
     emit(state.copyWith(submit: const .pending()));
     final orderNumber = await _repository.order(
       email: state.email.value,
-      payload: state.toPayload(),
+      payload: state.details.toPayload(),
+      taxId: state.invoice ? state.taxId.value : null,
     );
     if (isClosed) return;
 
@@ -64,16 +83,26 @@ class DeliveryCubit(final DeliveryRepository _repository)
       ),
     );
   }
+
+  void _updateDetails<T extends DeliveryFormState>(
+    DeliveryFormState Function(T details) update,
+  ) {
+    if (state.details case final T details) {
+      emit(state.copyWith(details: update(details)));
+    }
+  }
 }
 
-extension on DeliveryState {
-  DeliveryPayload toPayload() => switch (method) {
-    .courier => .courier(
+extension on DeliveryFormState {
+  DeliveryPayload toPayload() => switch (this) {
+    CourierFormState(:final street, :final postalCode, :final city) => .courier(
       street: street.value,
       postalCode: postalCode.value,
       city: city.value,
     ),
-    .parcelLocker => .parcelLocker(lockerCode: lockerCode.value),
-    .pickup => const .pickup(),
+    ParcelLockerFormState(:final lockerCode) => .parcelLocker(
+      lockerCode: lockerCode.value,
+    ),
+    PickupFormState() => const .pickup(),
   };
 }

@@ -1,2 +1,2 @@
-/// Picked from a fixed set, so it's a plain state field, not an input.
+/// Picked from a fixed set, so it's not an input; it selects the details.
 enum DeliveryMethod { courier, parcelLocker, pickup }

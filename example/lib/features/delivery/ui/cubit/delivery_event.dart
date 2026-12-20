@@ -14,5 +14,10 @@ sealed class DeliveryEvent with _$DeliveryEvent {
 
   const factory lockerCodeChanged(String value) = _DeliveryLockerCodeChanged;
 
+  const factory invoiceChanged({required bool enabled}) =
+      _DeliveryInvoiceChanged;
+
+  const factory taxIdChanged(String value) = _DeliveryTaxIdChanged;
+
   const factory submitted() = _DeliverySubmitted;
 }

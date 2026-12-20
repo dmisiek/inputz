@@ -257,8 +257,8 @@ See inputz in use in the following examples (a Flutter app with flutter_bloc and
 
 - Contact form: a simple form with two text inputs and a submit
   ([example/lib/features/contact](example/lib/features/contact))
-- Delivery form: the fields depend on the selected delivery method (a plain enum, not an input),
-  while the email input is always there
+- Delivery form: the fields of each delivery method live in their own variant of a sealed class,
+  and a switch adds a tax ID input to the validation only while it's on
   ([example/lib/features/delivery](example/lib/features/delivery))
 - Pricing form: quantity, unit price and total price update each other, so a value is set by
   code, not only typed ([example/lib/features/pricing](example/lib/features/pricing))

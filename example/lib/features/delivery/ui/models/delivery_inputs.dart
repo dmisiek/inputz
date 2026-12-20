@@ -7,6 +7,7 @@ part 'delivery_inputs.freezed.dart';
 
 final _postalCodePattern = RegExp(r'^\d{2}-\d{3}$');
 final _lockerCodePattern = RegExp(r'^[A-Z]{3}\d{2,3}[A-Z]?$');
+final _taxIdPattern = RegExp(r'^\d{10}$');
 
 @freezed
 class const StreetInput(super.value, {super.status})
@@ -61,5 +62,19 @@ class const LockerCodeInput(super.value, {super.status})
   List<Validator<String, String>> get validators => [
     FormBuilderValidators.required(),
     FormBuilderValidators.match(_lockerCodePattern, errorText: 'E.g. WAW01M'),
+  ];
+}
+
+@freezed
+class const TaxIdInput(super.value, {super.status})
+    extends Input<String>
+    with _$TaxIdInput {
+  @override
+  TaxIdInput update(String value) => copyWith(value: value, status: .dirty);
+
+  @override
+  List<Validator<String, String>> get validators => [
+    FormBuilderValidators.required(),
+    FormBuilderValidators.match(_taxIdPattern, errorText: 'Use 10 digits'),
   ];
 }

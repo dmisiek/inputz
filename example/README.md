@@ -3,8 +3,8 @@
 A Flutter app with three forms built on `inputz`, `flutter_bloc` and `freezed`:
 
 - **Contact**: a simple form with two text inputs
-- **Delivery**: the fields depend on the selected delivery method (a plain enum, not an input),
-  while the email input is always there
+- **Delivery**: the fields of each delivery method live in their own variant of a sealed class,
+  and a switch adds a tax ID input to the validation only while it's on
 - **Pricing**: quantity, unit price and total price update each other
 
 Run it:

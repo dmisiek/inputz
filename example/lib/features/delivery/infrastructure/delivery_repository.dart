@@ -6,6 +6,7 @@ class DeliveryRepository {
   Future<String> order({
     required String email,
     required DeliveryPayload payload,
+    String? taxId,
   }) async {
     await Future<void>.delayed(const Duration(seconds: 1));
     return 'ORD-${DateTime.now().millisecondsSinceEpoch % 100000}';

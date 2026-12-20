@@ -4,6 +4,7 @@ import 'package:inputz_example/common/widgets/input_text_field.dart';
 import 'package:inputz_example/common/widgets/submit_button.dart';
 import 'package:inputz_example/features/delivery/infrastructure/delivery_repository.dart';
 import 'package:inputz_example/features/delivery/ui/cubit/delivery_cubit.dart';
+import 'package:inputz_example/features/delivery/ui/models/delivery_form_state.dart';
 import 'package:inputz_example/features/delivery/ui/models/delivery_method.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,12 +40,12 @@ class _DeliveryView extends StatelessWidget {
         appBar: AppBar(title: const Text('Delivery')),
         body: CenteredContent(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const .all(16),
             children: [
               InputTextField(
                 input: state.email,
                 label: 'Email',
-                keyboardType: TextInputType.emailAddress,
+                keyboardType: .emailAddress,
                 onChanged: (value) => cubit.handleEvent(.emailChanged(value)),
               ),
               const SizedBox(height: 24),
@@ -53,54 +54,39 @@ class _DeliveryView extends StatelessWidget {
                   for (final method in DeliveryMethod.values)
                     ButtonSegment(value: method, label: Text(method.label)),
                 ],
-                selected: {state.method},
+                selected: {state.details.method},
                 onSelectionChanged: (selection) =>
                     cubit.handleEvent(.methodChanged(selection.single)),
               ),
               const SizedBox(height: 24),
-              // Keys stop one method's field from reusing another's text.
-              ...switch (state.method) {
-                .courier => [
-                  InputTextField(
-                    key: const ValueKey('street'),
-                    input: state.street,
-                    label: 'Street',
-                    onChanged: (value) =>
-                        cubit.handleEvent(.streetChanged(value)),
-                  ),
-                  const SizedBox(height: 16),
-                  InputTextField(
-                    key: const ValueKey('postalCode'),
-                    input: state.postalCode,
-                    label: 'Postal code',
+              switch (state.details) {
+                final CourierFormState details => _CourierFormView(details),
+                final ParcelLockerFormState details => _ParcelLockerFormView(
+                  details,
+                ),
+                PickupFormState() => const Text(
+                  'Pick up your order in our store, no address needed.',
+                ),
+              },
+              const SizedBox(height: 16),
+              SwitchListTile(
+                contentPadding: .zero,
+                title: const Text('I need an invoice'),
+                value: state.invoice,
+                onChanged: (value) =>
+                    cubit.handleEvent(.invoiceChanged(enabled: value)),
+              ),
+              if (state.invoice)
+                Padding(
+                  padding: const .only(top: 16),
+                  child: InputTextField(
+                    input: state.taxId,
+                    label: 'Tax ID',
                     keyboardType: TextInputType.number,
                     onChanged: (value) =>
-                        cubit.handleEvent(.postalCodeChanged(value)),
+                        cubit.handleEvent(.taxIdChanged(value)),
                   ),
-                  const SizedBox(height: 16),
-                  InputTextField(
-                    key: const ValueKey('city'),
-                    input: state.city,
-                    label: 'City',
-                    onChanged: (value) =>
-                        cubit.handleEvent(.cityChanged(value)),
-                  ),
-                ],
-                .parcelLocker => [
-                  InputTextField(
-                    key: const ValueKey('lockerCode'),
-                    input: state.lockerCode,
-                    label: 'Locker code',
-                    onChanged: (value) =>
-                        cubit.handleEvent(.lockerCodeChanged(value)),
-                  ),
-                ],
-                .pickup => [
-                  const Text(
-                    'Pick up your order in our store, no address needed.',
-                  ),
-                ],
-              },
+                ),
               const SizedBox(height: 24),
               SubmitButton(
                 submit: state.submit,
@@ -110,6 +96,56 @@ class _DeliveryView extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _CourierFormView extends StatelessWidget {
+  const new(this.details);
+
+  final CourierFormState details;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<DeliveryCubit>();
+
+    return Column(
+      children: [
+        InputTextField(
+          input: details.street,
+          label: 'Street',
+          onChanged: (value) => cubit.handleEvent(.streetChanged(value)),
+        ),
+        const SizedBox(height: 16),
+        InputTextField(
+          input: details.postalCode,
+          label: 'Postal code',
+          keyboardType: TextInputType.number,
+          onChanged: (value) => cubit.handleEvent(.postalCodeChanged(value)),
+        ),
+        const SizedBox(height: 16),
+        InputTextField(
+          input: details.city,
+          label: 'City',
+          onChanged: (value) => cubit.handleEvent(.cityChanged(value)),
+        ),
+      ],
+    );
+  }
+}
+
+class _ParcelLockerFormView extends StatelessWidget {
+  const new(this.details);
+
+  final ParcelLockerFormState details;
+
+  @override
+  Widget build(BuildContext context) {
+    return InputTextField(
+      input: details.lockerCode,
+      label: 'Locker code',
+      onChanged: (value) =>
+          context.read<DeliveryCubit>().handleEvent(.lockerCodeChanged(value)),
     );
   }
 }
