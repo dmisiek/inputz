@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:inputz_example/common/widgets/centered_content.dart';
 import 'package:inputz_example/common/widgets/input_text_field.dart';
 import 'package:inputz_example/common/widgets/submit_button.dart';
 import 'package:inputz_example/features/contact/infrastructure/contact_repository.dart';
 import 'package:inputz_example/features/contact/ui/cubit/contact_cubit.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ContactPage extends StatelessWidget {
   const new({super.key});

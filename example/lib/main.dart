@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:inputz_example/common/widgets/centered_content.dart';
 import 'package:inputz_example/features/contact/ui/contact_page.dart';
 import 'package:inputz_example/features/delivery/ui/delivery_page.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const App());
 

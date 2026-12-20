@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:inputz/inputz.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A button disabled with a spinner while [submit] is pending.
 class SubmitButton extends StatelessWidget {

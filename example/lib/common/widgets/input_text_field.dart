@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:inputz_example/common/models/input.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A [TextFormField] showing the value and the error of a text [input].
 class InputTextField extends StatelessWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centers [child] horizontally and limits its width on wide screens.
 class CenteredContent extends StatelessWidget {
