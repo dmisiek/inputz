@@ -251,6 +251,38 @@ if (state.submit.result case final result?) {
 }
 ```
 
+### Related inputs
+
+When a rule spans several inputs (e.g. a list must have at least two items, or its items must
+differ), make the group an input too:
+
+- its value holds the related inputs, so its validators see all of them
+- it has its own status and `displayError`, e.g. shown under the list
+- list the group and its children in `inputs`, so both the rule and each item are validated
+
+```dart
+@immutable
+class const AnswersInput(super.value, {super.status})
+    extends Input<List<AnswerInput>> {
+  @override
+  AnswersInput update(List<AnswerInput> value) =>
+      AnswersInput(value, status: .dirty);
+
+  @override
+  List<Validator<List<AnswerInput>, String>> get validators => [
+    (answers) => answers.length < 2 ? 'Add at least two answers' : null,
+  ];
+}
+
+// in the state
+@override
+List<Inputz<dynamic, dynamic>> get inputs => [answers, ...answers.value];
+
+// adding an answer marks the group dirty, so its error shows right away
+final answers = [...state.answers.value, const AnswerInput('')];
+emit(state.copyWith(answers: state.answers.update(answers)));
+```
+
 ## Example
 
 See inputz in use in the following examples (a Flutter app with flutter_bloc and freezed):
