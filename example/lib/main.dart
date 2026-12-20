@@ -3,6 +3,7 @@ import 'package:inputz_example/common/widgets/centered_content.dart';
 import 'package:inputz_example/features/contact/ui/contact_page.dart';
 import 'package:inputz_example/features/delivery/ui/delivery_page.dart';
 import 'package:inputz_example/features/pricing/ui/pricing_page.dart';
+import 'package:inputz_example/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const App());
@@ -23,7 +24,11 @@ class App extends StatelessWidget {
         brightness: Brightness.dark,
         appBarTheme: const AppBarTheme(centerTitle: true),
       ),
-      localizationsDelegates: const [FormBuilderLocalizations.delegate],
+      localizationsDelegates: const [
+        Translations.delegate,
+        FormBuilderLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       home: const _HomePage(),
     );
   }

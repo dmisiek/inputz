@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "validatorMinItems": "Add at least {count, plural, =1{one item} other{{count} items}}",
+  "@validatorMinItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "validatorDistinctTexts": "Values must differ",
+  "surveyQuestionsMinItems": "Add at least one question",
+  "surveyAnswersMinItems": "Add at least two answers",
+  "surveyAnswersDistinct": "Answers must differ"
+}

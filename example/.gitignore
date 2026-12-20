@@ -49,3 +49,6 @@ app.*.map.json
 
 # Generated code
 *.freezed.dart
+
+# Generated localizations
+lib/l10n/output/
