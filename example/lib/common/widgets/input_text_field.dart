@@ -1,8 +1,10 @@
 import 'package:inputz_example/common/models/input.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A [TextFormField] showing the value and the error of a text [input].
-class InputTextField extends StatelessWidget {
+/// A [TextField] showing the value and the error of a text [input].
+///
+/// Follows [input] also when its value is set by code, not typed.
+class InputTextField extends StatefulWidget {
   const new({
     required this.input,
     required this.label,
@@ -19,15 +21,40 @@ class InputTextField extends StatelessWidget {
   final int? maxLines;
 
   @override
+  State<InputTextField> createState() => _InputTextFieldState();
+}
+
+class _InputTextFieldState extends State<InputTextField> {
+  late final _controller = TextEditingController(text: widget.input.value);
+
+  @override
+  void didUpdateWidget(InputTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final value = widget.input.value;
+    if (_controller.text != value) {
+      _controller.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      initialValue: input.value,
-      onChanged: onChanged,
-      keyboardType: keyboardType,
-      maxLines: maxLines,
+    return TextField(
+      controller: _controller,
+      onChanged: widget.onChanged,
+      keyboardType: widget.keyboardType,
+      maxLines: widget.maxLines,
       decoration: InputDecoration(
-        labelText: label,
-        errorText: input.displayError,
+        labelText: widget.label,
+        errorText: widget.input.displayError,
         border: const OutlineInputBorder(),
       ),
     );

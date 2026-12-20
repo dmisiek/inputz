@@ -2,6 +2,7 @@ import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:inputz_example/common/widgets/centered_content.dart';
 import 'package:inputz_example/features/contact/ui/contact_page.dart';
 import 'package:inputz_example/features/delivery/ui/delivery_page.dart';
+import 'package:inputz_example/features/pricing/ui/pricing_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const App());
@@ -49,6 +50,12 @@ class _HomePage extends StatelessWidget {
               subtitle: const Text('Fields depend on the delivery method'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(context, const DeliveryPage()),
+            ),
+            ListTile(
+              title: const Text('Pricing'),
+              subtitle: const Text('Fields update each other'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _open(context, const PricingPage()),
             ),
           ],
         ),
