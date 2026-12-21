@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:inputz/inputz.dart';
+import 'package:inputz_example/common/models/result.dart';
 import 'package:inputz_example/features/survey_builder/infrastructure/question_payload.dart';
 import 'package:inputz_example/features/survey_builder/infrastructure/survey_repository.dart';
 import 'package:inputz_example/features/survey_builder/ui/models/question_form_state.dart';
@@ -107,15 +108,20 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
 
   Future<void> _submit() async {
     emit(state.copyWith(submit: const .pending()));
-    await _repository.save(
-      title: state.title.value,
-      questions: [
-        for (final question in state.questions.value) question.toPayload(),
-      ],
-    );
-    if (isClosed) return;
 
-    emit(state.copyWith(submit: const .result('Survey saved')));
+    try {
+      await _repository.save(
+        title: state.title.value,
+        questions: [
+          for (final question in state.questions.value) question.toPayload(),
+        ],
+      );
+      if (isClosed) return;
+      emit(state.copyWith(submit: const .result(.ok('Survey saved'))));
+    } on Exception catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(submit: .result(.error(error))));
+    }
   }
 }
 

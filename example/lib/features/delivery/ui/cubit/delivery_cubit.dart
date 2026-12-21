@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:inputz/inputz.dart';
 import 'package:inputz_example/common/models/email_input.dart';
+import 'package:inputz_example/common/models/result.dart';
 import 'package:inputz_example/features/delivery/infrastructure/delivery_payload.dart';
 import 'package:inputz_example/features/delivery/infrastructure/delivery_repository.dart';
 import 'package:inputz_example/features/delivery/ui/models/delivery_form_state.dart';
@@ -70,16 +71,25 @@ class DeliveryCubit(final DeliveryRepository _repository)
 
   Future<void> _submit() async {
     final email = state.email.value;
-
     emit(state.copyWith(submit: const .pending()));
-    final orderNumber = await _repository.order(
-      email: email,
-      payload: state.details.toPayload(),
-      taxId: state.invoice ? state.taxId.value : null,
-    );
-    if (isClosed) return;
 
-    emit(state.copyWith(submit: .result('Order $orderNumber sent to $email')));
+    try {
+      final orderNumber = await _repository.order(
+        email: email,
+        payload: state.details.toPayload(),
+        taxId: state.invoice ? state.taxId.value : null,
+      );
+      if (isClosed) return;
+
+      emit(
+        state.copyWith(
+          submit: .result(.ok('Order $orderNumber sent to $email')),
+        ),
+      );
+    } on Exception catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(submit: .result(.error(error))));
+    }
   }
 
   void _updateDetails<T extends DeliveryFormState>(

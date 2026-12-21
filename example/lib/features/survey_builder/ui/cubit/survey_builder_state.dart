@@ -6,7 +6,7 @@ abstract class SurveyBuilderState with _$SurveyBuilderState, InputzMixin {
     @Default(SurveyTitleInput('')) SurveyTitleInput title,
     @Default(QuestionsInput([QuestionFormState(id: 0)]))
     QuestionsInput questions,
-    @Default(Submit<String>.initial()) Submit<String> submit,
+    @Default(Submit<Result<String>>.initial()) Submit<Result<String>> submit,
   }) = _SurveyBuilderState;
 
   const new _();

@@ -6,7 +6,7 @@ abstract class PricingState with _$PricingState, InputzMixin {
     @Default(QuantityInput('1')) QuantityInput quantity,
     @Default(PriceInput('')) PriceInput unitPrice,
     @Default(PriceInput('')) PriceInput totalPrice,
-    @Default(Submit<String>.initial()) Submit<String> submit,
+    @Default(Submit<Result<String>>.initial()) Submit<Result<String>> submit,
   }) = _PricingState;
 
   const new _();

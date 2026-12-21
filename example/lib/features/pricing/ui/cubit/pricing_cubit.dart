@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:inputz/inputz.dart';
+import 'package:inputz_example/common/models/result.dart';
 import 'package:inputz_example/features/pricing/infrastructure/pricing_repository.dart';
 import 'package:inputz_example/features/pricing/ui/helpers/pricing_calculator.dart';
 import 'package:inputz_example/features/pricing/ui/models/pricing_inputs.dart';
@@ -73,13 +74,18 @@ class PricingCubit(final PricingRepository _repository)
 
   Future<void> _submit() async {
     emit(state.copyWith(submit: const .pending()));
-    await _repository.save(
-      quantity: .parse(state.quantity.value),
-      unitPrice: .parse(state.unitPrice.value),
-      totalPrice: .parse(state.totalPrice.value),
-    );
-    if (isClosed) return;
 
-    emit(state.copyWith(submit: const .result('Prices saved')));
+    try {
+      await _repository.save(
+        quantity: .parse(state.quantity.value),
+        unitPrice: .parse(state.unitPrice.value),
+        totalPrice: .parse(state.totalPrice.value),
+      );
+      if (isClosed) return;
+      emit(state.copyWith(submit: const .result(.ok('Prices saved'))));
+    } on Exception catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(submit: .result(.error(error))));
+    }
   }
 }

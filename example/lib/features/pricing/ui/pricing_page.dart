@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:inputz_example/common/models/result.dart';
 import 'package:inputz_example/common/widgets/centered_content.dart';
 import 'package:inputz_example/common/widgets/input_text_field.dart';
 import 'package:inputz_example/common/widgets/submit_button.dart';
@@ -30,7 +31,11 @@ class _PricingView extends StatelessWidget {
     return BlocListener<PricingCubit, PricingState>(
       listenWhen: (previous, current) => previous.submit != current.submit,
       listener: (context, state) {
-        if (state.submit.result case final message?) {
+        if (state.submit.result case final result?) {
+          final message = switch (result) {
+            Ok(:final value) => value,
+            Error() => 'Something went wrong, try again',
+          };
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(message)));
         }

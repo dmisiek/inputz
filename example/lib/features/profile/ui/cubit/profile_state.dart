@@ -6,7 +6,7 @@ abstract class ProfileState with _$ProfileState, InputzMixin {
     @Default(NameInput('')) NameInput name,
     @Default(EmailInput('')) EmailInput email,
     @Default(false) bool notifyMe,
-    @Default(Submit<String>.initial()) Submit<String> submit,
+    @Default(Submit<Result<String>>.initial()) Submit<Result<String>> submit,
   }) = _ProfileState;
 
   const new _();

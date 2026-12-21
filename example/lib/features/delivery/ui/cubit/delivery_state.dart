@@ -7,7 +7,7 @@ abstract class DeliveryState with _$DeliveryState, InputzMixin {
     @Default(DeliveryFormState.courier()) DeliveryFormState details,
     @Default(false) bool invoice,
     @Default(TaxIdInput('')) TaxIdInput taxId,
-    @Default(Submit<String>.initial()) Submit<String> submit,
+    @Default(Submit<Result<String>>.initial()) Submit<Result<String>> submit,
   }) = _DeliveryState;
 
   const new _();

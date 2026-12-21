@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:inputz/inputz.dart';
 import 'package:inputz_example/common/models/email_input.dart';
+import 'package:inputz_example/common/models/result.dart';
 import 'package:inputz_example/features/profile/infrastructure/profile_repository.dart';
 import 'package:inputz_example/features/profile/ui/models/profile_inputs.dart';
 
@@ -41,14 +42,18 @@ class ProfileCubit(final ProfileRepository _repository)
 
   Future<void> _submit() async {
     final name = state.name.value;
-
     emit(state.copyWith(submit: const .pending()));
-    await _repository.save(
-      name: name,
-      email: state.notifyMe ? state.email.value : null,
-    );
-    if (isClosed) return;
 
-    emit(state.copyWith(submit: .result('Profile saved, $name')));
+    try {
+      await _repository.save(
+        name: name,
+        email: state.notifyMe ? state.email.value : null,
+      );
+      if (isClosed) return;
+      emit(state.copyWith(submit: .result(.ok('Profile saved, $name'))));
+    } on Exception catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(submit: .result(.error(error))));
+    }
   }
 }
