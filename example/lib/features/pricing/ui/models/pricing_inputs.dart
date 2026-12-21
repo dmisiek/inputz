@@ -30,7 +30,7 @@ class const PriceInput(super.value, {super.status})
   @override
   List<Validator<String, String>> get validators => [
     FormBuilderValidators.required(),
-    FormBuilderValidators.numeric(),
+    FormBuilderValidators.float(),
     FormBuilderValidators.min(0),
   ];
 }
