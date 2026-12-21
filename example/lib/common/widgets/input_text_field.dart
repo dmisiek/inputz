@@ -10,7 +10,6 @@ class InputTextField extends StatefulWidget {
     required this.label,
     required this.onChanged,
     this.keyboardType,
-    this.maxLines = 1,
     this.enabled = true,
     super.key,
   });
@@ -19,7 +18,6 @@ class InputTextField extends StatefulWidget {
   final String label;
   final ValueChanged<String> onChanged;
   final TextInputType? keyboardType;
-  final int? maxLines;
   final bool enabled;
 
   @override
@@ -54,7 +52,6 @@ class _InputTextFieldState extends State<InputTextField> {
       onChanged: widget.onChanged,
       enabled: widget.enabled,
       keyboardType: widget.keyboardType,
-      maxLines: widget.maxLines,
       decoration: InputDecoration(
         labelText: widget.label,
         errorText: widget.input.displayError,
