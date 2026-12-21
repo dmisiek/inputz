@@ -114,95 +114,76 @@ class _QuestionFormView extends StatelessWidget {
                   borderRadius: const .all(.circular(12)),
                   side: BorderSide(color: Theme.of(context).colorScheme.error),
                 ),
-          child: _QuestionCardContent(
-            index,
-            question,
-            enabled: enabled,
-            onEvent: onEvent,
+          child: Padding(
+            padding: const .all(16),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: InputTextField(
+                        input: question.text,
+                        label: 'Question ${index + 1}',
+                        enabled: enabled,
+                        onChanged: (value) =>
+                            onEvent(.questionTextChanged(index, value)),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Remove question',
+                      onPressed: enabled
+                          ? () => onEvent(.questionRemoved(index))
+                          : null,
+                      icon: const Icon(Icons.delete_outline),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                for (final (answerIndex, answer)
+                    in question.answers.value.indexed)
+                  Padding(
+                    key: ValueKey(answer.id),
+                    padding: const .only(bottom: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: InputTextField(
+                            input: answer,
+                            label: 'Answer ${answerIndex + 1}',
+                            enabled: enabled,
+                            onChanged: (value) => onEvent(
+                              .answerChanged(index, answerIndex, value),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Remove answer',
+                          onPressed: enabled
+                              ? () =>
+                                    onEvent(.answerRemoved(index, answerIndex))
+                              : null,
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                  ),
+                Align(
+                  alignment: .centerLeft,
+                  child: TextButton.icon(
+                    onPressed: enabled
+                        ? () => onEvent(.answerAdded(index))
+                        : null,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add answer'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         if (error != null) _GroupError(error),
       ],
-    );
-  }
-}
-
-class _QuestionCardContent extends StatelessWidget {
-  const new(
-    this.index,
-    this.question, {
-    required this.enabled,
-    required this.onEvent,
-  });
-
-  final int index;
-  final QuestionFormState question;
-  final bool enabled;
-  final void Function(SurveyBuilderEvent event) onEvent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const .all(16),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: InputTextField(
-                  input: question.text,
-                  label: 'Question ${index + 1}',
-                  enabled: enabled,
-                  onChanged: (value) =>
-                      onEvent(.questionTextChanged(index, value)),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Remove question',
-                onPressed: enabled
-                    ? () => onEvent(.questionRemoved(index))
-                    : null,
-                icon: const Icon(Icons.delete_outline),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          for (final (answerIndex, answer) in question.answers.value.indexed)
-            Padding(
-              key: ValueKey(answer.id),
-              padding: const .only(bottom: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: InputTextField(
-                      input: answer,
-                      label: 'Answer ${answerIndex + 1}',
-                      enabled: enabled,
-                      onChanged: (value) =>
-                          onEvent(.answerChanged(index, answerIndex, value)),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Remove answer',
-                    onPressed: enabled
-                        ? () => onEvent(.answerRemoved(index, answerIndex))
-                        : null,
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-            ),
-          Align(
-            alignment: .centerLeft,
-            child: TextButton.icon(
-              onPressed: enabled ? () => onEvent(.answerAdded(index)) : null,
-              icon: const Icon(Icons.add),
-              label: const Text('Add answer'),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -218,7 +199,6 @@ class _GroupError extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      // Lines up with the error text of the fields.
       padding: const .only(left: 12, top: 4, bottom: 8),
       child: Text(
         error,
