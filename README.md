@@ -223,7 +223,7 @@ Add `InputzMixin` to your state and list the inputs that should count:
 
 ```dart
 @immutable
-class const ProfileFormState({
+class const ProfileState({
   required final NameInput name,
   required final EmailInput email,
   final bool notifyMe = false,
@@ -250,6 +250,56 @@ if (state.submit.result case final result?) {
   // finished: handle success or error
 }
 ```
+
+### Related inputs
+
+When a rule spans several inputs (e.g. a list must have at least two items, or its items must
+differ), make the group an input too:
+
+- its value holds the related inputs, so its validators see all of them
+- it has its own status and `displayError`, e.g. shown under the list
+- list the group and its children in `inputs`, so both the rule and each item are validated
+
+```dart
+@immutable
+class const AnswersInput(super.value, {super.status})
+    extends Input<List<AnswerInput>> {
+  @override
+  AnswersInput update(List<AnswerInput> value) =>
+      AnswersInput(value, status: .dirty);
+
+  @override
+  List<Validator<List<AnswerInput>, String>> get validators => [
+    (answers) => answers.length < 2 ? 'Add at least two answers' : null,
+  ];
+}
+
+// in the state
+@override
+List<Inputz<dynamic, dynamic>> get inputs => [answers, ...answers.value];
+
+// adding an answer marks the group dirty, so its error shows right away
+final answers = [...state.answers.value, const AnswerInput('')];
+emit(state.copyWith(answers: state.answers.update(answers)));
+```
+
+## Examples
+
+To see the snippets above in a real app, check the [example](example) app. It uses inputz with
+flutter_bloc and freezed, from a basic form to a dynamic one:
+
+- **Profile** (basic form): text inputs validated with form_builder_validators, form-level validity
+  and submit state, and an email that's validated only while notifications are on
+  ([example/lib/features/profile](example/lib/features/profile))
+- **Delivery** (dependent fields): the selected delivery method decides which fields are shown and
+  validated, with each method's inputs in its own variant of a sealed form state
+  ([example/lib/features/delivery](example/lib/features/delivery))
+- **Pricing** (values set from code): quantity, unit price and total price recalculate one
+  another, so inputs are updated programmatically, not only by typing
+  ([example/lib/features/pricing](example/lib/features/pricing))
+- **Survey builder** (dynamic form): users add and remove questions and answers, and group inputs
+  enforce rules across a list, such as at least two distinct answers, using custom validators with
+  translated messages ([example/lib/features/survey_builder](example/lib/features/survey_builder))
 
 [license_badge]: https://img.shields.io/badge/license-MIT-blue.svg
 
