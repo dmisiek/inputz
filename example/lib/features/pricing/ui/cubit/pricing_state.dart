@@ -1,17 +1,12 @@
 part of 'pricing_cubit.dart';
 
 @freezed
-abstract class PricingState with _$PricingState, InputzGroup {
-  const factory({
-    @Default(QuantityInput('1')) QuantityInput quantity,
-    @Default(PriceInput('')) PriceInput unitPrice,
-    @Default(PriceInput('')) PriceInput totalPrice,
-    @Default(Submission<Result<String>>.initial())
-    Submission<Result<String>> submission,
-  }) = _PricingState;
-
-  const new _();
-
+class const PricingState({
+  final QuantityInput quantity = const QuantityInput('1'),
+  final PriceInput unitPrice = const PriceInput(''),
+  final PriceInput totalPrice = const PriceInput(''),
+  final Submission<Result<String>> submission = const .initial(),
+}) with _$PricingState, InputzGroup {
   @override
   List<Validatable> get inputs => [quantity, unitPrice, totalPrice];
 

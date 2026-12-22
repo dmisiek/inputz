@@ -19,7 +19,7 @@ part 'delivery_state.dart';
 
 class DeliveryCubit(final DeliveryRepository _repository)
     extends Cubit<DeliveryState> {
-  this : super(const DeliveryState());
+  this : super(const DeliveryState(details: .courier()));
 
   void handleEvent(DeliveryEvent event) {
     if (state.submission.isPending) return;

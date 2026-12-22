@@ -9,16 +9,14 @@ part 'question_form_state.freezed.dart';
 
 /// [id] keeps the question's card in place when another one is removed.
 @freezed
-abstract class QuestionFormState with _$QuestionFormState, InputzGroup {
-  const factory({
-    required int id,
-    @Default(QuestionTextInput('')) QuestionTextInput text,
-    @Default(AnswersInput([AnswerInput(''), AnswerInput('', id: 1)]))
-    AnswersInput answers,
-  }) = _QuestionFormState;
-
-  const new _();
-
+class const QuestionFormState({
+  required final int id,
+  final QuestionTextInput text = const QuestionTextInput(''),
+  final AnswersInput answers = const AnswersInput([
+    AnswerInput(''),
+    AnswerInput('', id: 1),
+  ]),
+}) with _$QuestionFormState, InputzGroup {
   /// The answers group brings each answer along, so both its rules and the
   /// texts count.
   @override

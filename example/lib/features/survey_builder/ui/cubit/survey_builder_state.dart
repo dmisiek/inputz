@@ -1,17 +1,13 @@
 part of 'survey_builder_cubit.dart';
 
 @freezed
-abstract class SurveyBuilderState with _$SurveyBuilderState, InputzGroup {
-  const factory({
-    @Default(SurveyTitleInput('')) SurveyTitleInput title,
-    @Default(QuestionsInput([QuestionFormState(id: 0)]))
-    QuestionsInput questions,
-    @Default(Submission<Result<String>>.initial())
-    Submission<Result<String>> submission,
-  }) = _SurveyBuilderState;
-
-  const new _();
-
+class const SurveyBuilderState({
+  final SurveyTitleInput title = const SurveyTitleInput(''),
+  final QuestionsInput questions = const QuestionsInput([
+    QuestionFormState(id: 0),
+  ]),
+  final Submission<Result<String>> submission = const .initial(),
+}) with _$SurveyBuilderState, InputzGroup {
   /// The questions group brings each question's inputs along.
   @override
   List<Validatable> get inputs => [title, questions];

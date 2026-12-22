@@ -1,18 +1,13 @@
 part of 'profile_cubit.dart';
 
 @freezed
-abstract class ProfileState with _$ProfileState, InputzGroup {
-  const factory({
-    @Default(NameInput('')) NameInput name,
-    @Default(EmailInput('')) EmailInput email,
-    @Default(false) bool notifyMe,
-    @Default(Submission<Result<String>>.initial())
-    Submission<Result<String>> submission,
-  }) = _ProfileState;
-
-  const new _();
-
-  // email is validated only when the user wants notifications
+class const ProfileState({
+  final NameInput name = const NameInput(''),
+  final EmailInput email = const EmailInput(''),
+  final bool notifyMe = false,
+  final Submission<Result<String>> submission = const .initial(),
+}) with _$ProfileState, InputzGroup {
+  /// The email is validated only while notifications are on.
   @override
   List<Validatable> get inputs => [name, if (notifyMe) email];
 
