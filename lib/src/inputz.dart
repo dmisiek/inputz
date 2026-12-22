@@ -1,6 +1,7 @@
 /// @docImport 'package:inputz/src/updatable.dart';
 library;
 
+import 'package:inputz/src/validatable.dart';
 import 'package:meta/meta.dart';
 
 /// {@template input}
@@ -12,23 +13,25 @@ import 'package:meta/meta.dart';
 /// Equality is left to subclasses (freezed recommended).
 /// {@endtemplate}
 @immutable
-abstract class Inputz<T, E> {
+abstract class Inputz<T, E> implements Validatable {
   /// {@macro input}
   const Inputz(this.value, {this.status = .pure});
 
   /// Current value.
   final T value;
 
-  /// Whether the value was modified by the user.
+  /// Whether the input is untouched or modified.
   final InputStatus status;
 
   /// Validators run in order; the first error wins.
   List<Validator<T, E>> get validators;
 
   /// Whether the input is untouched.
+  @override
   bool get isPure => status == .pure;
 
   /// Whether the input was modified.
+  @override
   bool get isDirty => status == .dirty;
 
   /// The first validation error, or `null` when valid.
@@ -41,16 +44,18 @@ abstract class Inputz<T, E> {
   }
 
   /// Whether [value] passes all [validators].
+  @override
   bool get isValid => error == null;
 
   /// Whether [value] fails any of [validators].
+  @override
   bool get isNotValid => !isValid;
 
-  /// [error] once the input is dirty, otherwise `null`.
-  E? get displayError => isPure ? null : error;
+  /// [error] once [status] is dirty, otherwise `null`.
+  E? get displayError => status == .pure ? null : error;
 }
 
-/// Whether an [Inputz] was modified by the user.
+/// Whether an [Inputz] is untouched or modified.
 enum InputStatus {
   /// Untouched, errors are not displayed.
   pure,

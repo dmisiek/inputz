@@ -1,7 +1,7 @@
 part of 'delivery_cubit.dart';
 
 @freezed
-abstract class DeliveryState with _$DeliveryState, InputzMixin {
+abstract class DeliveryState with _$DeliveryState, InputzGroup {
   const factory({
     @Default(EmailInput('')) EmailInput email,
     @Default(DeliveryFormState.courier()) DeliveryFormState details,
@@ -14,11 +14,7 @@ abstract class DeliveryState with _$DeliveryState, InputzMixin {
 
   /// The tax ID is validated only while an invoice is wanted.
   @override
-  List<Inputz<dynamic, dynamic>> get inputs => [
-    email,
-    ...details.inputs,
-    if (invoice) taxId,
-  ];
+  List<Validatable> get inputs => [email, details, if (invoice) taxId];
 
   /// Shows errors on untouched fields of the visible inputs only.
   DeliveryState markAllAsDirty() => copyWith(

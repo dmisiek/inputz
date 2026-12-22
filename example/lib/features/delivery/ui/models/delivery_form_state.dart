@@ -7,7 +7,7 @@ part 'delivery_form_state.freezed.dart';
 
 /// Inputs of the selected delivery method; other methods have none.
 @freezed
-sealed class DeliveryFormState with _$DeliveryFormState, InputzMixin {
+sealed class DeliveryFormState with _$DeliveryFormState, InputzGroup {
   const factory courier({
     @Default(StreetInput('')) StreetInput street,
     @Default(PostalCodeInput('')) PostalCodeInput postalCode,
@@ -35,7 +35,7 @@ sealed class DeliveryFormState with _$DeliveryFormState, InputzMixin {
   };
 
   @override
-  List<Inputz<dynamic, dynamic>> get inputs => switch (this) {
+  List<Validatable> get inputs => switch (this) {
     final CourierFormState details => [
       details.street,
       details.postalCode,

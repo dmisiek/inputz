@@ -170,7 +170,7 @@ class const CountInput(
 - `error`: the first validation error, or `null`
 - `displayError`: same as `error`, but only once the input is dirty, so a fresh form isn't covered
   in red
-- `isValid`, `isPure`, `isDirty`
+- `isValid`, `isNotValid`, `isPure`, `isDirty`
 
 ## Validators
 
@@ -216,11 +216,20 @@ class const CountInput(
 
 ## Form state
 
-Add `InputzMixin` to your state and list the inputs that should count:
+Add `InputzGroup` to your state and list the inputs that should count:
 
 - `inputs` is a regular getter, so you can include an input only when it's relevant (
   `if (notifyMe) email`)
-- you get `isValid`, `isPure` and `isDirty` for the whole form
+- a nested form state is just another `InputzGroup`: list it once (`[email, details]`) and its
+  inputs count too
+- you get `isValid`, `isNotValid`, `isPure` and `isDirty` for the whole form
+
+Which one to use:
+
+- a field with a value and validators: `Inputz`
+- a form state, at any level of nesting: `InputzGroup`
+- a field holding other fields, e.g. a list of answers: `Inputz` with `InputzGroup`
+  (see [Related inputs](#related-inputs))
 
 ```dart
 @immutable
@@ -229,13 +238,13 @@ class const ProfileState({
   required final EmailInput email,
   final bool notifyMe = false,
   final Submit<Result<String>> submit = const .initial(),
-}) with InputzMixin {
+}) with InputzGroup {
   // email is validated only when the user wants notifications
   @override
-  List<Inputz<dynamic, dynamic>> get inputs => [name, if (notifyMe) email];
+  List<Validatable> get inputs => [name, if (notifyMe) email];
 }
 
-// state.isValid, state.isPure, state.isDirty
+// state.isValid, state.isNotValid, state.isPure, state.isDirty
 ```
 
 There's also `Submit<T>` for tracking the submit itself:
@@ -258,13 +267,18 @@ When a rule spans several inputs (e.g. a list must have at least two items, or i
 differ), make the group an input too:
 
 - its value holds the related inputs, so its validators see all of them
-- it has its own status and `displayError`, e.g. shown under the list
-- list the group and its children in `inputs`, so both the rule and each item are validated
+- its `error` and `displayError` show only its own rule, e.g. under the list, once its own
+  `status` is dirty
+- add `InputzGroup` and return the items from `inputs`, so its `isValid` covers both the rule and
+  each item; skip it (or return only some items) when only the rule should count
+- with `InputzGroup`, `isPure` and `isDirty` cover the items too; `status` tells whether the list
+  itself changed
 
 ```dart
 @immutable
 class const AnswersInput(super.value, {super.status})
-    extends Input<List<AnswerInput>> {
+    extends Input<List<AnswerInput>>
+    with InputzGroup {
   @override
   AnswersInput updated(List<AnswerInput> value) =>
       AnswersInput(value, status: .dirty);
@@ -273,11 +287,14 @@ class const AnswersInput(super.value, {super.status})
   List<Validator<List<AnswerInput>, String>> get validators => [
     (answers) => answers.length < 2 ? 'Add at least two answers' : null,
   ];
+
+  @override
+  List<Validatable> get inputs => value;
 }
 
-// in the state
+// in the state: the group brings its answers along
 @override
-List<Inputz<dynamic, dynamic>> get inputs => [answers, ...answers.value];
+List<Validatable> get inputs => [answers];
 
 // each of these marks the group dirty, so its error shows right away
 emit(state.copyWith(answers: state.answers.withAdded(const AnswerInput(''))));

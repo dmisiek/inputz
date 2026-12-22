@@ -1,7 +1,7 @@
 part of 'survey_builder_cubit.dart';
 
 @freezed
-abstract class SurveyBuilderState with _$SurveyBuilderState, InputzMixin {
+abstract class SurveyBuilderState with _$SurveyBuilderState, InputzGroup {
   const factory({
     @Default(SurveyTitleInput('')) SurveyTitleInput title,
     @Default(QuestionsInput([QuestionFormState(id: 0)]))
@@ -11,14 +11,9 @@ abstract class SurveyBuilderState with _$SurveyBuilderState, InputzMixin {
 
   const new _();
 
-  /// Groups come with their children: the rules of a group and the texts
-  /// inside it are both validated.
+  /// The questions group brings each question's inputs along.
   @override
-  List<Inputz<dynamic, dynamic>> get inputs => [
-    title,
-    questions,
-    for (final question in questions.value) ...question.inputs,
-  ];
+  List<Validatable> get inputs => [title, questions];
 
   /// Shows errors on untouched fields too.
   SurveyBuilderState markAllAsDirty() => copyWith(

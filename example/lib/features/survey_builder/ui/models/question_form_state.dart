@@ -9,7 +9,7 @@ part 'question_form_state.freezed.dart';
 
 /// [id] keeps the question's card in place when another one is removed.
 @freezed
-abstract class QuestionFormState with _$QuestionFormState, InputzMixin {
+abstract class QuestionFormState with _$QuestionFormState, InputzGroup {
   const factory({
     required int id,
     @Default(QuestionTextInput('')) QuestionTextInput text,
@@ -19,13 +19,10 @@ abstract class QuestionFormState with _$QuestionFormState, InputzMixin {
 
   const new _();
 
-  /// The group and each answer in it, so both rules and texts count.
+  /// The answers group brings each answer along, so both its rules and the
+  /// texts count.
   @override
-  List<Inputz<dynamic, dynamic>> get inputs => [
-    text,
-    answers,
-    ...answers.value,
-  ];
+  List<Validatable> get inputs => [text, answers];
 
   /// Shows errors on untouched fields too.
   QuestionFormState markAllAsDirty() => copyWith(
@@ -65,11 +62,11 @@ class const AnswerInput(super.value, {super.status, final int id = 0})
 }
 
 /// A group: its value is the answer inputs, its validators check them
-/// together. Each answer still validates its own text.
+/// together, and its validity covers each answer through [inputs].
 @freezed
 class const AnswersInput(super.value, {super.status})
     extends Input<List<AnswerInput>>
-    with _$AnswersInput {
+    with _$AnswersInput, InputzGroup {
   @override
   AnswersInput updated(List<AnswerInput> value) =>
       copyWith(value: value, status: .dirty);
@@ -85,4 +82,7 @@ class const AnswersInput(super.value, {super.status})
       errorText: Translations.current.surveyAnswersDistinct,
     ),
   ];
+
+  @override
+  List<Validatable> get inputs => value;
 }
