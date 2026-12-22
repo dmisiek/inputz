@@ -3,8 +3,8 @@
 A Flutter app with four forms built on `inputz`, `flutter_bloc`, `freezed` and
 `form_builder_validators`, from a basic form to a dynamic one:
 
-- **Profile** (basic form): text inputs with validation, form-level validity and submit state; the
-  email is validated only while notifications are on
+- **Profile** (basic form): text inputs with validation, form-level validity and submission state;
+  the email is validated only while notifications are on
 - **Delivery** (dependent fields): the selected delivery method decides which fields are shown and
   validated
 - **Pricing** (values set from code): quantity, unit price and total price recalculate one another
