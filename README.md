@@ -250,8 +250,8 @@ class const ProfileState({
 There's also `Submission<T>` for tracking the submission itself:
 
 - `.initial()`, `.pending()`, `.completed(result)`
-- `isInitial`, `isPending`, `result`
-- equality comes from equatable, so it drops straight into your state
+- `isInitial`, `isPending`, `isCompleted`, `result`
+- it compares by value, so it drops straight into your state
 - the recommended way is to use a non-nullable class as `T`, e.g. a `Result`, so `result` is `null`
   only until the submission is completed:
 

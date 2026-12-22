@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+import 'package:meta/meta.dart';
 
 /// State of a form submission.
 ///
@@ -12,7 +12,8 @@ import 'package:equatable/equatable.dart';
 ///   // completed: handle success or error
 /// }
 /// ```
-sealed class Submission<T> with Equatable {
+@immutable
+sealed class Submission<T> {
   /// Creates a [Submission].
   const Submission();
 
@@ -31,11 +32,27 @@ sealed class Submission<T> with Equatable {
   /// Whether this is [SubmissionPending].
   bool get isPending => this is SubmissionPending<T>;
 
-  /// The result, if finished.
+  /// Whether this is [SubmissionCompleted].
+  bool get isCompleted => this is SubmissionCompleted<T>;
+
+  /// The result once completed, otherwise `null`.
   T? get result => null;
 
   @override
-  List<Object?> get props => const [];
+  bool operator ==(Object other) =>
+      other is Submission<T> &&
+      other.runtimeType == runtimeType &&
+      other.result == result;
+
+  @override
+  int get hashCode => Object.hash(runtimeType, result);
+
+  @override
+  String toString() => switch (this) {
+    SubmissionInitial() => 'Submission.initial()',
+    SubmissionPending() => 'Submission.pending()',
+    SubmissionCompleted(:final result) => 'Submission.completed($result)',
+  };
 }
 
 /// Not submitted yet.
@@ -57,7 +74,4 @@ final class SubmissionCompleted<T> extends Submission<T> {
 
   @override
   final T result;
-
-  @override
-  List<Object?> get props => [result];
 }

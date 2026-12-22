@@ -17,4 +17,4 @@ Initial release.
   any level of nesting; mixed into an `Inputz`, its own validators count too, e.g. a list input
   whose items should count
 - `Validatable`: an object that can be validated, e.g. an input or an input group
-- `Submission<T>`: submission state (`initial`, `pending`, `completed`) with equatable equality
+- `Submission<T>`: submission state (`initial`, `pending`, `completed`), compared by value
