@@ -18,3 +18,17 @@ extension ToDirty<I extends Updatable<Object?>> on I {
   /// Returns a dirty copy with the same value, e.g. to show errors on submit.
   I toDirty() => updated(value) as I;
 }
+
+/// Adds [withAdded], [withRemovedAt] and [withUpdatedAt] to every [Updatable]
+/// list input.
+extension UpdatableList<I extends Updatable<List<C>>, C> on I {
+  /// Returns a dirty copy with [item] appended.
+  I withAdded(C item) => updated([...value, item]) as I;
+
+  /// Returns a dirty copy without the item at [index].
+  I withRemovedAt(int index) => updated([...value]..removeAt(index)) as I;
+
+  /// Returns a dirty copy with the item at [index] changed by [change].
+  I withUpdatedAt(int index, C Function(C item) change) =>
+      updated([...value]..[index] = change(value[index])) as I;
+}

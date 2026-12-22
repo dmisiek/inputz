@@ -28,40 +28,48 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
         emit(state.copyWith(title: state.title.updated(value)));
 
       case _QuestionAdded():
-        _updateQuestions(
-          (questions) => [
-            ...questions,
-            QuestionFormState(
-              id: _nextId(questions.map((question) => question.id)),
+        final ids = state.questions.value.map((question) => question.id);
+        emit(
+          state.copyWith(
+            questions: state.questions.withAdded(
+              QuestionFormState(id: _nextId(ids)),
             ),
-          ],
+          ),
         );
 
       case _QuestionRemoved(:final question):
-        _updateQuestions((questions) => [...questions]..removeAt(question));
+        emit(
+          state.copyWith(questions: state.questions.withRemovedAt(question)),
+        );
 
       case _QuestionTextChanged(:final question, :final value):
-        _updateQuestion(
-          question,
-          (question) => question.copyWith(text: question.text.updated(value)),
+        emit(
+          state.copyWith(
+            questions: state.questions.withUpdatedAt(
+              question,
+              (e) => e.copyWith(text: e.text.updated(value)),
+            ),
+          ),
         );
 
       case _AnswerAdded(:final question):
         _updateAnswers(
           question,
-          (answers) => [
-            ...answers,
-            AnswerInput('', id: _nextId(answers.map((answer) => answer.id))),
-          ],
+          (answers) => answers.withAdded(
+            AnswerInput(
+              '',
+              id: _nextId(answers.value.map((answer) => answer.id)),
+            ),
+          ),
         );
 
       case _AnswerRemoved(:final question, :final answer):
-        _updateAnswers(question, (answers) => [...answers]..removeAt(answer));
+        _updateAnswers(question, (answers) => answers.withRemovedAt(answer));
 
       case _AnswerChanged(:final question, :final answer, :final value):
         _updateAnswers(
           question,
-          (answers) => [...answers]..[answer] = answers[answer].updated(value),
+          (answers) => answers.withUpdatedAt(answer, (e) => e.updated(value)),
         );
 
       case _Submitted():
@@ -73,35 +81,16 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
     }
   }
 
-  /// Changes go through the group's `updated`, so it turns dirty and shows
-  /// its errors as soon as the list changes.
-  void _updateQuestions(
-    List<QuestionFormState> Function(List<QuestionFormState>) update,
+  void _updateAnswers(
+    int question,
+    AnswersInput Function(AnswersInput answers) update,
   ) {
     emit(
       state.copyWith(
-        questions: state.questions.updated(update(state.questions.value)),
-      ),
-    );
-  }
-
-  void _updateQuestion(
-    int index,
-    QuestionFormState Function(QuestionFormState) update,
-  ) {
-    _updateQuestions(
-      (questions) => [...questions]..[index] = update(questions[index]),
-    );
-  }
-
-  void _updateAnswers(
-    int question,
-    List<AnswerInput> Function(List<AnswerInput>) update,
-  ) {
-    _updateQuestion(
-      question,
-      (question) => question.copyWith(
-        answers: question.answers.updated(update(question.answers.value)),
+        questions: state.questions.withUpdatedAt(
+          question,
+          (question) => question.copyWith(answers: update(question.answers)),
+        ),
       ),
     );
   }

@@ -10,5 +10,7 @@ Initial release.
 - `Validator<T, E>`: a plain function, compatible with form_builder_validators
 - `Updatable<T>`: optional interface for a single `updated(value)` that marks the input as dirty
 - `toDirty()` extension for `Updatable` inputs
+- `withAdded`, `withRemovedAt` and `withUpdatedAt` extensions for `Updatable` list inputs, which
+  mark the list as dirty
 - `InputzMixin`: validity and dirtiness of the selected inputs in a form state
 - `Submit<T>`: submission state (`initial`, `pending`, `result`) with equatable equality

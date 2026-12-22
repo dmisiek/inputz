@@ -279,9 +279,17 @@ class const AnswersInput(super.value, {super.status})
 @override
 List<Inputz<dynamic, dynamic>> get inputs => [answers, ...answers.value];
 
-// adding an answer marks the group dirty, so its error shows right away
-final answers = [...state.answers.value, const AnswerInput('')];
-emit(state.copyWith(answers: state.answers.updated(answers)));
+// each of these marks the group dirty, so its error shows right away
+emit(state.copyWith(answers: state.answers.withAdded(const AnswerInput(''))));
+emit(state.copyWith(answers: state.answers.withRemovedAt(index)));
+emit(
+  state.copyWith(
+    answers: state.answers.withUpdatedAt(
+      index,
+      (answer) => answer.updated(value),
+    ),
+  ),
+);
 ```
 
 ## Examples
