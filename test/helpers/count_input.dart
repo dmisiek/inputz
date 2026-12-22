@@ -26,7 +26,8 @@ class CountInput extends Inputz<int?, CountError>
   );
 
   @override
-  CountInput update(int? value) => copyWith(value: () => value, status: .dirty);
+  CountInput updated(int? value) =>
+      copyWith(value: () => value, status: .dirty);
 
   @override
   List<Validator<int?, CountError>> get validators => [

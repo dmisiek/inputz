@@ -30,7 +30,7 @@ abstract class QuestionFormState with _$QuestionFormState, InputzMixin {
   /// Shows errors on untouched fields too.
   QuestionFormState markAllAsDirty() => copyWith(
     text: text.toDirty(),
-    answers: answers.update([
+    answers: answers.updated([
       for (final answer in answers.value) answer.toDirty(),
     ]),
   );
@@ -41,7 +41,7 @@ class const QuestionTextInput(super.value, {super.status})
     extends Input<String>
     with _$QuestionTextInput {
   @override
-  QuestionTextInput update(String value) =>
+  QuestionTextInput updated(String value) =>
       copyWith(value: value, status: .dirty);
 
   @override
@@ -56,7 +56,7 @@ class const AnswerInput(super.value, {super.status, final int id = 0})
     extends Input<String>
     with _$AnswerInput {
   @override
-  AnswerInput update(String value) => copyWith(value: value, status: .dirty);
+  AnswerInput updated(String value) => copyWith(value: value, status: .dirty);
 
   @override
   List<Validator<String, String>> get validators => [
@@ -71,7 +71,7 @@ class const AnswersInput(super.value, {super.status})
     extends Input<List<AnswerInput>>
     with _$AnswersInput {
   @override
-  AnswersInput update(List<AnswerInput> value) =>
+  AnswersInput updated(List<AnswerInput> value) =>
       copyWith(value: value, status: .dirty);
 
   @override

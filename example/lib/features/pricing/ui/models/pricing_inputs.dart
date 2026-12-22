@@ -10,7 +10,7 @@ class const QuantityInput(super.value, {super.status})
     extends Input<String>
     with _$QuantityInput {
   @override
-  QuantityInput update(String value) => copyWith(value: value, status: .dirty);
+  QuantityInput updated(String value) => copyWith(value: value, status: .dirty);
 
   @override
   List<Validator<String, String>> get validators => [
@@ -25,7 +25,7 @@ class const PriceInput(super.value, {super.status})
     extends Input<String>
     with _$PriceInput {
   @override
-  PriceInput update(String value) => copyWith(value: value, status: .dirty);
+  PriceInput updated(String value) => copyWith(value: value, status: .dirty);
 
   @override
   List<Validator<String, String>> get validators => [

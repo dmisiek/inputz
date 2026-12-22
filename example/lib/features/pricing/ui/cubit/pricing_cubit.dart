@@ -26,19 +26,19 @@ class PricingCubit(final PricingRepository _repository)
     switch (event) {
       case _QuantityChanged(:final value):
         _recalculate(
-          state.copyWith(quantity: state.quantity.update(value)),
+          state.copyWith(quantity: state.quantity.updated(value)),
           changedField: .quantity,
         );
 
       case _UnitPriceChanged(:final value):
         _recalculate(
-          state.copyWith(unitPrice: state.unitPrice.update(value)),
+          state.copyWith(unitPrice: state.unitPrice.updated(value)),
           changedField: .unitPrice,
         );
 
       case _TotalPriceChanged(:final value):
         _recalculate(
-          state.copyWith(totalPrice: state.totalPrice.update(value)),
+          state.copyWith(totalPrice: state.totalPrice.updated(value)),
           changedField: .totalPrice,
         );
 
@@ -64,10 +64,10 @@ class PricingCubit(final PricingRepository _repository)
       state.copyWith(
         unitPrice: prices.unitPrice == state.unitPrice.value
             ? state.unitPrice
-            : state.unitPrice.update(prices.unitPrice),
+            : state.unitPrice.updated(prices.unitPrice),
         totalPrice: prices.totalPrice == state.totalPrice.value
             ? state.totalPrice
-            : state.totalPrice.update(prices.totalPrice),
+            : state.totalPrice.updated(prices.totalPrice),
       ),
     );
   }

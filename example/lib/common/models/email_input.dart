@@ -10,7 +10,7 @@ class const EmailInput(super.value, {super.status})
     extends Input<String>
     with _$EmailInput {
   @override
-  EmailInput update(String value) => copyWith(value: value, status: .dirty);
+  EmailInput updated(String value) => copyWith(value: value, status: .dirty);
 
   @override
   List<Validator<String, String>> get validators => [

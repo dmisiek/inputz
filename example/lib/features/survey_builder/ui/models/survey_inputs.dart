@@ -13,7 +13,7 @@ class const SurveyTitleInput(super.value, {super.status})
     extends Input<String>
     with _$SurveyTitleInput {
   @override
-  SurveyTitleInput update(String value) =>
+  SurveyTitleInput updated(String value) =>
       copyWith(value: value, status: .dirty);
 
   @override
@@ -28,7 +28,7 @@ class const QuestionsInput(super.value, {super.status})
     extends Input<List<QuestionFormState>>
     with _$QuestionsInput {
   @override
-  QuestionsInput update(List<QuestionFormState> value) =>
+  QuestionsInput updated(List<QuestionFormState> value) =>
       copyWith(value: value, status: .dirty);
 
   @override

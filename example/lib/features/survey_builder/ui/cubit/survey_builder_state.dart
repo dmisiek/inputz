@@ -23,7 +23,7 @@ abstract class SurveyBuilderState with _$SurveyBuilderState, InputzMixin {
   /// Shows errors on untouched fields too.
   SurveyBuilderState markAllAsDirty() => copyWith(
     title: title.toDirty(),
-    questions: questions.update([
+    questions: questions.updated([
       for (final question in questions.value) question.markAllAsDirty(),
     ]),
   );

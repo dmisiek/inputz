@@ -29,7 +29,7 @@ void main() {
   test('ignores inputs not selected', () {
     final state = _FormState(
       count: const CountInput(1),
-      limit: const CountInput(null).update(null),
+      limit: const CountInput(null).updated(null),
       hasLimit: false,
     );
     expect(state.isValid, isTrue);
@@ -38,7 +38,7 @@ void main() {
 
   test('is dirty when any input is dirty', () {
     final state = _FormState(
-      count: const CountInput(1).update(2),
+      count: const CountInput(1).updated(2),
       limit: const CountInput(3),
     );
     expect(state.isDirty, isTrue);

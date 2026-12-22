@@ -25,7 +25,7 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
 
     switch (event) {
       case _TitleChanged(:final value):
-        emit(state.copyWith(title: state.title.update(value)));
+        emit(state.copyWith(title: state.title.updated(value)));
 
       case _QuestionAdded():
         _updateQuestions(
@@ -43,7 +43,7 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
       case _QuestionTextChanged(:final question, :final value):
         _updateQuestion(
           question,
-          (question) => question.copyWith(text: question.text.update(value)),
+          (question) => question.copyWith(text: question.text.updated(value)),
         );
 
       case _AnswerAdded(:final question):
@@ -61,7 +61,7 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
       case _AnswerChanged(:final question, :final answer, :final value):
         _updateAnswers(
           question,
-          (answers) => [...answers]..[answer] = answers[answer].update(value),
+          (answers) => [...answers]..[answer] = answers[answer].updated(value),
         );
 
       case _Submitted():
@@ -73,14 +73,14 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
     }
   }
 
-  /// Changes go through the group's `update`, so it turns dirty and shows
+  /// Changes go through the group's `updated`, so it turns dirty and shows
   /// its errors as soon as the list changes.
   void _updateQuestions(
     List<QuestionFormState> Function(List<QuestionFormState>) update,
   ) {
     emit(
       state.copyWith(
-        questions: state.questions.update(update(state.questions.value)),
+        questions: state.questions.updated(update(state.questions.value)),
       ),
     );
   }
@@ -101,7 +101,7 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
     _updateQuestion(
       question,
       (question) => question.copyWith(
-        answers: question.answers.update(update(question.answers.value)),
+        answers: question.answers.updated(update(question.answers.value)),
       ),
     );
   }

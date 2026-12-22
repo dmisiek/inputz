@@ -10,7 +10,7 @@ class const NameInput(super.value, {super.status})
     extends Input<String>
     with _$NameInput {
   @override
-  NameInput update(String value) => copyWith(value: value, status: .dirty);
+  NameInput updated(String value) => copyWith(value: value, status: .dirty);
 
   @override
   List<Validator<String, String>> get validators => [

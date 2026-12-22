@@ -26,7 +26,7 @@ class DeliveryCubit(final DeliveryRepository _repository)
 
     switch (event) {
       case _EmailChanged(:final value):
-        emit(state.copyWith(email: state.email.update(value)));
+        emit(state.copyWith(email: state.email.updated(value)));
 
       case _MethodChanged(:final method):
         if (method == state.details.method) return;
@@ -34,31 +34,31 @@ class DeliveryCubit(final DeliveryRepository _repository)
 
       case _StreetChanged(:final value):
         _updateDetails<CourierFormState>(
-          (details) => details.copyWith(street: details.street.update(value)),
+          (details) => details.copyWith(street: details.street.updated(value)),
         );
 
       case _PostalCodeChanged(:final value):
         _updateDetails<CourierFormState>(
           (details) =>
-              details.copyWith(postalCode: details.postalCode.update(value)),
+              details.copyWith(postalCode: details.postalCode.updated(value)),
         );
 
       case _CityChanged(:final value):
         _updateDetails<CourierFormState>(
-          (details) => details.copyWith(city: details.city.update(value)),
+          (details) => details.copyWith(city: details.city.updated(value)),
         );
 
       case _LockerCodeChanged(:final value):
         _updateDetails<ParcelLockerFormState>(
           (details) =>
-              details.copyWith(lockerCode: details.lockerCode.update(value)),
+              details.copyWith(lockerCode: details.lockerCode.updated(value)),
         );
 
       case _InvoiceChanged(:final enabled):
         emit(state.copyWith(invoice: enabled));
 
       case _TaxIdChanged(:final value):
-        emit(state.copyWith(taxId: state.taxId.update(value)));
+        emit(state.copyWith(taxId: state.taxId.updated(value)));
 
       case _Submitted():
         if (state.isValid) {

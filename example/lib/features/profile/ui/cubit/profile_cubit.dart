@@ -23,10 +23,10 @@ class ProfileCubit(final ProfileRepository _repository)
 
     switch (event) {
       case _NameChanged(:final value):
-        emit(state.copyWith(name: state.name.update(value)));
+        emit(state.copyWith(name: state.name.updated(value)));
 
       case _EmailChanged(:final value):
-        emit(state.copyWith(email: state.email.update(value)));
+        emit(state.copyWith(email: state.email.updated(value)));
 
       case _NotifyMeChanged(:final enabled):
         emit(state.copyWith(notifyMe: enabled));
