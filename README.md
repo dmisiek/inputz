@@ -237,7 +237,7 @@ class const ProfileState({
   required final NameInput name,
   required final EmailInput email,
   final bool notifyMe = false,
-  final Submit<Result<String>> submit = const .initial(),
+  final Submission<Result<String>> submission = const .initial(),
 }) with InputzGroup {
   // email is validated only when the user wants notifications
   @override
@@ -247,17 +247,17 @@ class const ProfileState({
 // state.isValid, state.isNotValid, state.isPure, state.isDirty
 ```
 
-There's also `Submit<T>` for tracking the submit itself:
+There's also `Submission<T>` for tracking the submission itself:
 
-- `.initial()`, `.pending()`, `.result(value)`
+- `.initial()`, `.pending()`, `.completed(result)`
 - `isInitial`, `isPending`, `result`
 - equality comes from equatable, so it drops straight into your state
 - the recommended way is to use a non-nullable class as `T`, e.g. a `Result`, so `result` is `null`
-  only while there's no result yet:
+  only until the submission is completed:
 
 ```dart
-if (state.submit.result case final result?) {
-  // finished: handle success or error
+if (state.submission.result case final result?) {
+  // completed: handle success or error
 }
 ```
 
@@ -315,7 +315,7 @@ To see the snippets above in a real app, check the [example](example) app. It us
 flutter_bloc and freezed, from a basic form to a dynamic one:
 
 - **Profile** (basic form): text inputs validated with form_builder_validators, form-level validity
-  and submit state, and an email that's validated only while notifications are on
+  and submission state, and an email that's validated only while notifications are on
   ([example/lib/features/profile](example/lib/features/profile))
 - **Delivery** (dependent fields): the selected delivery method decides which fields are shown and
   validated, with each method's inputs in its own variant of a sealed form state

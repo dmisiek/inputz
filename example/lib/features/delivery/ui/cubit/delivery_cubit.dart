@@ -22,7 +22,7 @@ class DeliveryCubit(final DeliveryRepository _repository)
   this : super(const DeliveryState());
 
   void handleEvent(DeliveryEvent event) {
-    if (state.submit.isPending) return;
+    if (state.submission.isPending) return;
 
     switch (event) {
       case _EmailChanged(:final value):
@@ -71,7 +71,7 @@ class DeliveryCubit(final DeliveryRepository _repository)
 
   Future<void> _submit() async {
     final email = state.email.value;
-    emit(state.copyWith(submit: const .pending()));
+    emit(state.copyWith(submission: const .pending()));
 
     try {
       final orderNumber = await _repository.order(
@@ -83,12 +83,12 @@ class DeliveryCubit(final DeliveryRepository _repository)
 
       emit(
         state.copyWith(
-          submit: .result(.ok('Order $orderNumber sent to $email')),
+          submission: .completed(.ok('Order $orderNumber sent to $email')),
         ),
       );
     } on Exception catch (error) {
       if (isClosed) return;
-      emit(state.copyWith(submit: .result(.error(error))));
+      emit(state.copyWith(submission: .completed(.error(error))));
     }
   }
 

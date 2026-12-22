@@ -21,7 +21,7 @@ class PricingCubit(final PricingRepository _repository)
   final _calculator = PricingCalculator();
 
   void handleEvent(PricingEvent event) {
-    if (state.submit.isPending) return;
+    if (state.submission.isPending) return;
 
     switch (event) {
       case _QuantityChanged(:final value):
@@ -73,7 +73,7 @@ class PricingCubit(final PricingRepository _repository)
   }
 
   Future<void> _submit() async {
-    emit(state.copyWith(submit: const .pending()));
+    emit(state.copyWith(submission: const .pending()));
 
     try {
       await _repository.save(
@@ -82,10 +82,10 @@ class PricingCubit(final PricingRepository _repository)
         totalPrice: .parse(state.totalPrice.value),
       );
       if (isClosed) return;
-      emit(state.copyWith(submit: const .result(.ok('Prices saved'))));
+      emit(state.copyWith(submission: const .completed(.ok('Prices saved'))));
     } on Exception catch (error) {
       if (isClosed) return;
-      emit(state.copyWith(submit: .result(.error(error))));
+      emit(state.copyWith(submission: .completed(.error(error))));
     }
   }
 }

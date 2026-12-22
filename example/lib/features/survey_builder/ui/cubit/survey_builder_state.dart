@@ -6,7 +6,8 @@ abstract class SurveyBuilderState with _$SurveyBuilderState, InputzGroup {
     @Default(SurveyTitleInput('')) SurveyTitleInput title,
     @Default(QuestionsInput([QuestionFormState(id: 0)]))
     QuestionsInput questions,
-    @Default(Submit<Result<String>>.initial()) Submit<Result<String>> submit,
+    @Default(Submission<Result<String>>.initial())
+    Submission<Result<String>> submission,
   }) = _SurveyBuilderState;
 
   const new _();

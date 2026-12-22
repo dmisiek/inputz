@@ -21,7 +21,7 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
   this : super(const SurveyBuilderState());
 
   void handleEvent(SurveyBuilderEvent event) {
-    if (state.submit.isPending) return;
+    if (state.submission.isPending) return;
 
     switch (event) {
       case _TitleChanged(:final value):
@@ -96,7 +96,7 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
   }
 
   Future<void> _submit() async {
-    emit(state.copyWith(submit: const .pending()));
+    emit(state.copyWith(submission: const .pending()));
 
     try {
       await _repository.save(
@@ -106,10 +106,10 @@ class SurveyBuilderCubit(final SurveyRepository _repository)
         ],
       );
       if (isClosed) return;
-      emit(state.copyWith(submit: const .result(.ok('Survey saved'))));
+      emit(state.copyWith(submission: const .completed(.ok('Survey saved'))));
     } on Exception catch (error) {
       if (isClosed) return;
-      emit(state.copyWith(submit: .result(.error(error))));
+      emit(state.copyWith(submission: .completed(.error(error))));
     }
   }
 }
