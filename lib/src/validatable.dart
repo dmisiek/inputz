@@ -6,9 +6,9 @@ abstract interface class Validatable {
   /// Whether it is invalid.
   bool get isNotValid;
 
-  /// Whether it is untouched.
+  /// Whether it is pure, i.e. untouched.
   bool get isPure;
 
-  /// Whether it was modified.
+  /// Whether it is dirty, i.e. touched.
   bool get isDirty;
 }

@@ -4,33 +4,31 @@ library;
 import 'package:inputz/src/validatable.dart';
 import 'package:meta/meta.dart';
 
-/// {@template input}
 /// Base class for a form input holding a [value] and its [status].
 ///
-/// [E] is the error type, usually `String`.
+/// [T] is the value type and [E] is the error type, usually `String`.
 ///
 /// Subclasses provide [validators] and, optionally, implement [Updatable].
 /// Equality is left to subclasses (freezed recommended).
-/// {@endtemplate}
 @immutable
 abstract class Inputz<T, E> implements Validatable {
-  /// {@macro input}
+  /// Creates an input with [value], pure by default.
   const Inputz(this.value, {this.status = .pure});
 
   /// Current value.
   final T value;
 
-  /// Whether the input is untouched or modified.
+  /// Whether the input is pure or dirty.
   final InputStatus status;
 
   /// Validators run in order; the first error wins.
   List<Validator<T, E>> get validators;
 
-  /// Whether the input is untouched.
+  /// Whether [status] is pure.
   @override
   bool get isPure => status == .pure;
 
-  /// Whether the input was modified.
+  /// Whether [status] is dirty.
   @override
   bool get isDirty => status == .dirty;
 
@@ -55,12 +53,12 @@ abstract class Inputz<T, E> implements Validatable {
   E? get displayError => status == .pure ? null : error;
 }
 
-/// Whether an [Inputz] is untouched or modified.
+/// Whether an [Inputz] is pure or dirty.
 enum InputStatus {
-  /// Untouched, errors are not displayed.
+  /// Untouched; errors are not displayed.
   pure,
 
-  /// Modified, errors are displayed.
+  /// Touched; errors are displayed.
   dirty,
 }
 

@@ -3,29 +3,30 @@ import 'package:inputz/src/validatable.dart';
 
 /// Validates several [inputs] as one, e.g. a form state.
 ///
-/// On an [Inputz], its own validators and status count too.
+/// Mixed into an [Inputz], e.g. a list input, it also has validators and a
+/// status of its own, and they count too.
 mixin InputzGroup implements Validatable {
   /// Inputs and nested groups to validate,
   /// e.g. `[email, details, if (invoice) taxId]`.
   List<Validatable> get inputs;
 
-  /// Whether its own validators and all [inputs] are valid.
+  /// Whether all [inputs] are valid and its own validators pass.
   @override
   bool get isValid => _isSelfValid && inputs.every((input) => input.isValid);
 
-  /// Whether any of its own validators or [inputs] fails.
+  /// Whether any of [inputs] is invalid or any of its own validators fails.
   @override
   bool get isNotValid => !isValid;
 
-  /// Whether it and all [inputs] are untouched;
+  /// Whether all [inputs] and its own status are pure.
   ///
-  /// [Inputz.status] tells whether the group itself was changed.
+  /// [Inputz.status] tells whether the group itself is dirty.
   @override
   bool get isPure => _isSelfPure && inputs.every((input) => input.isPure);
 
-  /// Whether it or any of [inputs] was modified.
+  /// Whether any of [inputs] or its own status is dirty.
   ///
-  /// [Inputz.status] tells whether the group itself was changed.
+  /// [Inputz.status] tells whether the group itself is dirty.
   @override
   bool get isDirty => !isPure;
 

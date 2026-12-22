@@ -1,10 +1,11 @@
 /// @docImport 'package:inputz/src/inputz.dart';
 library;
 
-/// An input that updates its value and marks itself as dirty in one call.
+/// An input that can return a dirty copy of itself with a new value.
 ///
-/// Implement it in your app's base input; subclasses must return their own
-/// type from [updated], which [ToDirty.toDirty] relies on.
+/// Implement it in your inputs or in your app's base input. Each input must
+/// return its own type from [updated]: [ToDirty] and [UpdatableList] rely on
+/// it.
 abstract interface class Updatable<T> {
   /// Current value, provided by [Inputz].
   T get value;
