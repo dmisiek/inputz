@@ -62,6 +62,9 @@ class const AnswersInput(super.value, {super.status})
     extends Input<List<AnswerInput>>
     with _$AnswersInput, InputzGroup {
   @override
+  List<Validatable> get inputs => value;
+
+  @override
   AnswersInput updated(List<AnswerInput> value) =>
       copyWith(value: value, status: .dirty);
 
@@ -76,7 +79,4 @@ class const AnswersInput(super.value, {super.status})
       errorText: Translations.current.surveyAnswersDistinct,
     ),
   ];
-
-  @override
-  List<Validatable> get inputs => value;
 }

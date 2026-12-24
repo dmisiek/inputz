@@ -30,6 +30,9 @@ class const QuestionsInput(super.value, {super.status})
     extends Input<List<QuestionFormState>>
     with _$QuestionsInput, InputzGroup {
   @override
+  List<Validatable> get inputs => value;
+
+  @override
   QuestionsInput updated(List<QuestionFormState> value) =>
       copyWith(value: value, status: .dirty);
 
@@ -40,7 +43,4 @@ class const QuestionsInput(super.value, {super.status})
       errorText: Translations.current.surveyQuestionsMinItems,
     ),
   ];
-
-  @override
-  List<Validatable> get inputs => value;
 }
