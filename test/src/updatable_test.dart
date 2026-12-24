@@ -23,6 +23,19 @@ void main() {
     expect(input.displayError, CountError.tooBig);
   });
 
+  test('toDirty on a list input marks the list and its items dirty', () {
+    final counts = const _CountsInput([
+      CountInput(101),
+      CountInput(null),
+    ]).toDirty();
+    expect(counts.isDirty, isTrue);
+    expect(counts.value.map((count) => count.value), [101, null]);
+    expect(counts.value.map((count) => count.displayError), [
+      CountError.tooBig,
+      CountError.required,
+    ]);
+  });
+
   group('list helpers', () {
     const counts = _CountsInput([CountInput(1), CountInput(2)]);
 
@@ -52,6 +65,16 @@ void main() {
       ]);
       expect(changed.isDirty, isTrue);
       expect(counts.value[1], const CountInput(2));
+    });
+
+    test('withAllUpdated changes every item and marks the list dirty', () {
+      final changed = counts.withAllUpdated((count) => count.updated(5));
+      expect(changed.value, [
+        const CountInput(1).updated(5),
+        const CountInput(2).updated(5),
+      ]);
+      expect(changed.isDirty, isTrue);
+      expect(counts.value, const [CountInput(1), CountInput(2)]);
     });
   });
 }

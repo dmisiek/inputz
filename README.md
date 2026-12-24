@@ -223,16 +223,22 @@ class const AnswersInput(super.value, {super.status})
 }
 ```
 
-`Updatable` lists come with helpers that change one item and mark the list as dirty:
+`Updatable` lists come with helpers that change the items and mark the list as dirty:
 
 ```dart
 answers = answers.withAdded(const AnswerInput(''));
 answers = answers.withUpdatedAt(0, (answer) => answer.updated('Yes'));
 answers = answers.withRemovedAt(1);
+answers = answers.withAllUpdated(
+  (answer) => answer.updated(answer.value.trim()),
+);
 ```
 
 `answers.displayError` is only about the list itself, so show it under the list. Each item still has
 its own `displayError`, while `answers.isValid` covers both.
+
+On submit, `answers.toDirty()` shows the errors of the list and of all its items. If the items are
+forms, not inputs, it marks only the list, so change each of them with `withAllUpdated` instead.
 
 ### 6. Sharing a base input
 
