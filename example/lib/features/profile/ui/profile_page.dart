@@ -26,12 +26,13 @@ class _ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.watch<ProfileCubit>();
     final state = cubit.state;
-    final enabled = !state.submit.isPending;
+    final enabled = !state.submission.isPending;
 
     return BlocListener<ProfileCubit, ProfileState>(
-      listenWhen: (previous, current) => previous.submit != current.submit,
+      listenWhen: (previous, current) =>
+          previous.submission != current.submission,
       listener: (context, state) {
-        if (state.submit.result case final result?) {
+        if (state.submission.result case final result?) {
           final message = switch (result) {
             Ok(:final value) => value,
             Error() => 'Something went wrong, try again',
@@ -76,7 +77,7 @@ class _ProfileView extends StatelessWidget {
                 ),
               const SizedBox(height: 24),
               SubmitButton(
-                submit: state.submit,
+                submission: state.submission,
                 onPressed: () => cubit.handleEvent(const .submitted()),
               ),
             ],

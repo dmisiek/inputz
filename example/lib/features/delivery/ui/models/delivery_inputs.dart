@@ -14,7 +14,7 @@ class const StreetInput(super.value, {super.status})
     extends Input<String>
     with _$StreetInput {
   @override
-  StreetInput update(String value) => copyWith(value: value, status: .dirty);
+  StreetInput updated(String value) => copyWith(value: value, status: .dirty);
 
   @override
   List<Validator<String, String>> get validators => [
@@ -27,7 +27,7 @@ class const PostalCodeInput(super.value, {super.status})
     extends Input<String>
     with _$PostalCodeInput {
   @override
-  PostalCodeInput update(String value) =>
+  PostalCodeInput updated(String value) =>
       copyWith(value: value, status: .dirty);
 
   @override
@@ -42,7 +42,7 @@ class const CityInput(super.value, {super.status})
     extends Input<String>
     with _$CityInput {
   @override
-  CityInput update(String value) => copyWith(value: value, status: .dirty);
+  CityInput updated(String value) => copyWith(value: value, status: .dirty);
 
   @override
   List<Validator<String, String>> get validators => [
@@ -55,7 +55,7 @@ class const LockerCodeInput(super.value, {super.status})
     extends Input<String>
     with _$LockerCodeInput {
   @override
-  LockerCodeInput update(String value) =>
+  LockerCodeInput updated(String value) =>
       copyWith(value: value, status: .dirty);
 
   @override
@@ -70,7 +70,7 @@ class const TaxIdInput(super.value, {super.status})
     extends Input<String>
     with _$TaxIdInput {
   @override
-  TaxIdInput update(String value) => copyWith(value: value, status: .dirty);
+  TaxIdInput updated(String value) => copyWith(value: value, status: .dirty);
 
   @override
   List<Validator<String, String>> get validators => [

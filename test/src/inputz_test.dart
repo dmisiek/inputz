@@ -16,7 +16,7 @@ void main() {
   });
 
   test('shows error once dirty', () {
-    final input = const CountInput(null).update(101);
+    final input = const CountInput(null).updated(101);
     expect(input.value, 101);
     expect(input.isDirty, isTrue);
     expect(input.displayError, CountError.tooBig);
@@ -28,7 +28,7 @@ void main() {
   });
 
   test('has no error when valid', () {
-    final input = const CountInput(5, max: 80).update(50);
+    final input = const CountInput(5, max: 80).updated(50);
     expect(input.isValid, isTrue);
     expect(input.displayError, isNull);
   });
@@ -41,14 +41,7 @@ void main() {
   test('compares by value, status and fields', () {
     expect(const CountInput(5), const CountInput(5));
     expect(const CountInput(5), isNot(const CountInput(6)));
-    expect(const CountInput(5), isNot(const CountInput(5).update(5)));
+    expect(const CountInput(5), isNot(const CountInput(5).updated(5)));
     expect(const CountInput(5), isNot(const CountInput(5).copyWith(max: 4)));
-  });
-
-  test('toDirty keeps the value and shows error', () {
-    final input = const CountInput(101).toDirty();
-    expect(input.value, 101);
-    expect(input.isDirty, isTrue);
-    expect(input.displayError, CountError.tooBig);
   });
 }

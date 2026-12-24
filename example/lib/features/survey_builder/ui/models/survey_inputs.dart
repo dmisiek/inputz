@@ -13,7 +13,7 @@ class const SurveyTitleInput(super.value, {super.status})
     extends Input<String>
     with _$SurveyTitleInput {
   @override
-  SurveyTitleInput update(String value) =>
+  SurveyTitleInput updated(String value) =>
       copyWith(value: value, status: .dirty);
 
   @override
@@ -23,12 +23,17 @@ class const SurveyTitleInput(super.value, {super.status})
   ];
 }
 
+/// A group of questions; its validity covers the inputs of each question
+/// through [inputs].
 @freezed
 class const QuestionsInput(super.value, {super.status})
     extends Input<List<QuestionFormState>>
-    with _$QuestionsInput {
+    with _$QuestionsInput, InputzGroup {
   @override
-  QuestionsInput update(List<QuestionFormState> value) =>
+  List<Validatable> get inputs => value;
+
+  @override
+  QuestionsInput updated(List<QuestionFormState> value) =>
       copyWith(value: value, status: .dirty);
 
   @override

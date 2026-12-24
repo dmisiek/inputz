@@ -3,16 +3,25 @@
 [![style: very good analysis][very_good_analysis_badge]][very_good_analysis_link]
 [![License: MIT][license_badge]][license_link]
 
-Small, type-safe form inputs for Dart and Flutter. Each field of your form becomes a class that knows its
-value, whether the user touched it, and how to validate it:
+Type-safe form inputs with validation for Dart and Flutter.
 
-- you pick the error type: `String`, an enum, whatever
-- extra fields like `min`/`max` live on the input and validators can use them
-- a mixin for your form state that tells you whether the whole form is valid
-- no codegen required, but it plays nicely with freezed
+Each field of a form is a small class that holds its value, knows how to validate it, and remembers
+whether the user has changed it:
 
-The idea is inspired by [formz](https://pub.dev/packages/formz), with less boilerplate: one
-constructor instead of `.pure()`/`.dirty()` pairs, and validators as a plain list.
+```dart
+final name = const NameInput('').updated('Anna');
+
+name.value; // 'Anna'
+name.isValid; // true
+```
+
+- Errors can be of any type: a `String`, an enum or a class of your own.
+- Inputs combine into forms, and forms can be nested.
+- No codegen required, but it plays nicely with it, e.g. [freezed](#freezed).
+
+The idea comes from [formz](https://pub.dev/packages/formz).
+
+Prefer reading code? See the [example app](example) with four complete forms.
 
 ## Installation
 
@@ -30,242 +39,187 @@ dependencies:
     git: https://github.com/dmisiek/inputz.git
 ```
 
-## Writing an input
+## Building a form
 
-Extend `Inputz<T, E>`:
+This section uses only inputz and builds a profile form step by step. Once you know the basics, see
+[Using it with other packages](#using-it-with-other-packages): they make the work much easier, e.g.
+freezed writes `copyWith` for you and form_builder_validators has the common validators ready.
 
-- `T` is the value type
-- `E` is the error type (usually `String`, see [Validators](#validators))
-- override `validators`, and they run in order with the first error winning
-- add whatever extra fields you need, plus a `copyWith` to get an updated copy
+> The snippets use primary constructors, which need Dart 3.13. On older versions, write regular
+> constructors instead; inputz itself works from Dart 3.10.
 
-### Your own base input
+### 1. Writing an input
 
-Optional, but recommended. Most inputs in an app share the same setup, so put it in a base class of
-your own:
-
-- you can unify the error type for the whole app (e.g. `String`, or your own enum/sealed class), so
-  you don't repeat it in every input
-- implement `Updatable<T>`: every input must then have `update(value)`, which sets the value and
-  marks it as dirty, so handlers don't repeat `copyWith(value: ..., status: .dirty)` and can't forget
-  the `.dirty`; you also get `toDirty()` for free
-- the recommended name is `Input`: short and unambiguous
+Extend `Inputz<T, E>`, where `T` is the type of the value and `E` is the type of the error:
 
 ```dart
-@immutable
-abstract class const Input<T>(super.value, {super.status})
-    extends Inputz<T, String>
-    implements Updatable<T>;
-
-@freezed
 class const NameInput(super.value, {super.status})
-    extends Input<String>
-    with _$NameInput {
+    extends Inputz<String, String>
+    implements Updatable<String> {
   @override
-  NameInput update(String value) => copyWith(value: value, status: .dirty);
+  NameInput updated(String value) => NameInput(value, status: .dirty);
 
   @override
   List<Validator<String, String>> get validators => [
-    FormBuilderValidators.required(),
-    FormBuilderValidators.maxLength(50),
+    (value) => value.isEmpty ? 'Required' : null,
+    (value) => value.length > 50 ? 'Use up to 50 characters' : null,
   ];
 }
 ```
 
-Updating a field is now a single call, and the input becomes dirty on its own:
+- `updated` returns a copy with a new value, marked as dirty. It comes from `Updatable`, which is
+  optional but adds the helpers used below.
+- `validators` are plain functions that return an error, or `null` when the value is fine. They run
+  in order and the first error wins.
+
+An error can be any type, e.g. an enum that you translate in the UI.
+
+An input can also have fields of its own, and its validators can use them. Remember to pass them on
+in `updated`:
 
 ```dart
-// on change
-emit(state.copyWith(name: state.name.update(event.value)));
-
-// on submit: show errors on untouched fields too
-emit(state.copyWith(name: state.name.toDirty()));
-```
-
-> Note: `toDirty()` is an extension, so it needs an extra import
-
-### Equality
-
-One thing to remember: `Inputz` doesn't implement `==`. That's on purpose, because only your subclass
-knows all its fields. Add equality yourself, since state management libraries (
-e.g. [bloc](https://pub.dev/packages/bloc)) rely on it to notice changes. Below are two recommended
-ways to do it, but any equality implementation works. Both extend the `Input<T>` from
-[Your own base input](#your-own-base-input).
-
-### With freezed (recommended)
-
-Use it as a [classic class](https://pub.dev/packages/freezed#classic-classes):
-
-- `==`, `hashCode`, `toString` and `copyWith` are generated for you
-- `value` and `status` from `Inputz` are included too
-- you only write `update` (a one-liner with `copyWith`) and `validators`
-
-```dart
-@freezed
-class const CountInput(
-  super.value, {
-  super.status,
-  final int min = 0,
-  final int max = 100,
-}) extends Input<int?> with _$CountInput {
-  // copyWith & equality are generated by freezed
+class const BioInput(super.value, {super.status, final int maxLength = 200})
+    extends Inputz<String, String>
+    implements Updatable<String> {
+  @override
+  BioInput updated(String value) =>
+      BioInput(value, status: .dirty, maxLength: maxLength);
 
   @override
-  CountInput update(int? value) => copyWith(value: value, status: .dirty);
-
-  @override
-  List<Validator<int?, String>> get validators => [
-    (value) => value == null ? 'Required' : null,
-    (value) => value != null && value < min ? 'Min $min' : null,
-    (value) => value != null && value > max ? 'Max $max' : null,
+  List<Validator<String, String>> get validators => [
+    (value) =>
+        value.length > maxLength ? 'Use up to $maxLength characters' : null,
   ];
 }
 ```
 
-### With equatable
+### 2. Showing its error
 
-Write `copyWith` by hand (`update` reuses it) and list every field in `props`:
-
-> Note: `value` is passed as a function, so you can set it back to `null`:
-`input.copyWith(value: () => null)`
+A new input is _pure_. It becomes _dirty_ once its value is updated:
 
 ```dart
-@immutable
-class const CountInput(
-  super.value, {
-  super.status,
-  final int min = 0,
-  final int max = 100,
-}) extends Input<int?> with Equatable {
-  CountInput copyWith({
-    int? Function()? value,
-    InputStatus? status,
-    int? min,
-    int? max,
-  }) => CountInput(
-    value != null ? value() : this.value,
-    status: status ?? this.status,
-    min: min ?? this.min,
-    max: max ?? this.max,
-  );
+const name = NameInput('');
+name.error; // 'Required'
+name.displayError; // null, the input is still pure
 
-  @override
-  CountInput update(int? value) => copyWith(value: () => value, status: .dirty);
-
-  @override
-  List<Validator<int?, String>> get validators => [
-    (value) => value == null ? 'Required' : null,
-    (value) => value != null && value < min ? 'Min $min' : null,
-    (value) => value != null && value > max ? 'Max $max' : null,
-  ];
-
-  @override
-  List<Object?> get props => [value, status, min, max];
-}
+final cleared = name.updated('');
+cleared.displayError; // 'Required'
 ```
 
-### What you get from `Inputz`
-
-- `error`: the first validation error, or `null`
-- `displayError`: same as `error`, but only once the input is dirty, so a fresh form isn't covered
-  in red
-- `isValid`, `isPure`, `isDirty`
-
-## Validators
-
-A validator is just a function, `E? Function(T value)`: it returns an error, or `null` when the
-value is fine. You can:
-
-- write your own, like the lambdas in the examples above
-- use a ready-made library such
-  as [form_builder_validators](https://pub.dev/packages/form_builder_validators)
-
-### Using form_builder_validators
-
-Its validators work out of the box:
-
-- they take `T?` and return `String?`, so they fit `Validator<T, String>` (and the `Input<T>` from
-  above) without any adapter
-- the error messages are already translated: add `FormBuilderLocalizations.delegate` to your app's
-  `localizationsDelegates` (otherwise you get English)
-
-The `CountInput` from above, with its validators swapped for form_builder_validators:
+Use `displayError` in the UI, so that a fresh form isn't covered in errors:
 
 ```dart
-@freezed
-class const CountInput(
-  super.value, {
-  super.status,
-  final int min = 0,
-  final int max = 100,
-}) extends Input<int?> with _$CountInput {
-  // copyWith & equality are generated by freezed
-
-  @override
-  CountInput update(int? value) => copyWith(value: value, status: .dirty);
-
-  @override
-  List<Validator<int?, String>> get validators => [
-    FormBuilderValidators.required(),
-    FormBuilderValidators.min(min),
-    FormBuilderValidators.max(max),
-  ];
-}
+TextField(
+  onChanged: (value) => setState(() => name = name.updated(value)),
+  decoration: InputDecoration(errorText: name.displayError),
+)
 ```
 
-## Form state
+To show the error of a field the user has skipped, e.g. on submit, call `name.toDirty()`.
 
-Add `InputzMixin` to your state and list the inputs that should count:
+### 3. Combining inputs into a form
 
-- `inputs` is a regular getter, so you can include an input only when it's relevant (
-  `if (notifyMe) email`)
-- you get `isValid`, `isPure` and `isDirty` for the whole form
+Add `InputzGroup` to the class that holds your inputs and list the ones that count:
 
 ```dart
-@immutable
-class const ProfileState({
-  required final NameInput name,
-  required final EmailInput email,
+class const ProfileForm({
+  final NameInput name = const NameInput(''),
+  final EmailInput email = const EmailInput(''),
   final bool notifyMe = false,
-  final Submit<Result<String>> submit = const .initial(),
-}) with InputzMixin {
-  // email is validated only when the user wants notifications
+}) with InputzGroup {
   @override
-  List<Inputz<dynamic, dynamic>> get inputs => [name, if (notifyMe) email];
-}
+  List<Validatable> get inputs => [name, if (notifyMe) email];
 
-// state.isValid, state.isPure, state.isDirty
-```
-
-There's also `Submit<T>` for tracking the submit itself:
-
-- `.initial()`, `.pending()`, `.result(value)`
-- `isInitial`, `isPending`, `result`
-- equality comes from equatable, so it drops straight into your state
-- the recommended way is to use a non-nullable class as `T`, e.g. a `Result`, so `result` is `null`
-  only while there's no result yet:
-
-```dart
-if (state.submit.result case final result?) {
-  // finished: handle success or error
+  ProfileForm copyWith({NameInput? name, EmailInput? email, bool? notifyMe}) =>
+      ProfileForm(
+        name: name ?? this.name,
+        email: email ?? this.email,
+        notifyMe: notifyMe ?? this.notifyMe,
+      );
 }
 ```
 
-### Related inputs
-
-When a rule spans several inputs (e.g. a list must have at least two items, or its items must
-differ), make the group an input too:
-
-- its value holds the related inputs, so its validators see all of them
-- it has its own status and `displayError`, e.g. shown under the list
-- list the group and its children in `inputs`, so both the rule and each item are validated
+The form now has `isValid`, `isNotValid`, `isPure` and `isDirty` too. Here the email counts only
+while notifications are on.
 
 ```dart
-@immutable
+var form = const ProfileForm();
+form = form.copyWith(name: form.name.updated('Anna'));
+
+form.isValid; // true
+form.isDirty; // true
+```
+
+A form can contain other forms. List a nested one like any input, e.g. `[name, address]`, and its
+inputs count as well.
+
+### 4. Submitting the form
+
+`Submission<T>` tracks what happens after the user presses the button. It is `initial`, `pending` or
+`completed` with a result of type `T`. Keep it in your form next to the inputs, with
+`const .initial()` as the default, and add it to `copyWith`:
+
+```dart
+enum SaveResult { saved, failed }
+
+final Submission<SaveResult> submission;
+```
+
+Submitting then comes down to three steps:
+
+```dart
+Future<void> submit() async {
+  if (form.submission.isPending) return;
+
+  // 1. Not valid: show the errors of the fields that count.
+  if (form.isNotValid) {
+    form = form.copyWith(
+      name: form.name.toDirty(),
+      email: form.notifyMe ? form.email.toDirty() : form.email,
+    );
+    return;
+  }
+
+  // 2. Valid: start saving.
+  form = form.copyWith(submission: const .pending());
+
+  // 3. Keep the result, also when saving throws.
+  try {
+    final result = await save(form);
+    form = form.copyWith(submission: .completed(result));
+  } on Exception {
+    form = form.copyWith(submission: const .completed(.failed));
+  }
+}
+```
+
+In the UI, use `isPending` to disable the button, `result` to react to the outcome, or a `switch` to
+cover every state:
+
+```dart
+final label = switch (form.submission) {
+  SubmissionInitial() => 'Save',
+  SubmissionPending() => 'Saving...',
+  SubmissionCompleted(result: .saved) => 'Saved',
+  SubmissionCompleted(result: .failed) => 'Try again',
+};
+```
+
+### 5. Working with lists
+
+When the user can add and remove fields, make the list an input whose value is a list of inputs. Its
+validators check the list as a whole, and `InputzGroup` makes every item count too:
+
+```dart
 class const AnswersInput(super.value, {super.status})
-    extends Input<List<AnswerInput>> {
+    extends Inputz<List<AnswerInput>, String>
+    with InputzGroup
+    implements Updatable<List<AnswerInput>> {
   @override
-  AnswersInput update(List<AnswerInput> value) =>
+  List<Validatable> get inputs => value;
+
+  @override
+  AnswersInput updated(List<AnswerInput> value) =>
       AnswersInput(value, status: .dirty);
 
   @override
@@ -273,33 +227,236 @@ class const AnswersInput(super.value, {super.status})
     (answers) => answers.length < 2 ? 'Add at least two answers' : null,
   ];
 }
-
-// in the state
-@override
-List<Inputz<dynamic, dynamic>> get inputs => [answers, ...answers.value];
-
-// adding an answer marks the group dirty, so its error shows right away
-final answers = [...state.answers.value, const AnswerInput('')];
-emit(state.copyWith(answers: state.answers.update(answers)));
 ```
 
-## Examples
+`Updatable` lists come with helpers that change the items and mark the list as dirty:
 
-To see the snippets above in a real app, check the [example](example) app. It uses inputz with
-flutter_bloc and freezed, from a basic form to a dynamic one:
+```dart
+answers = answers.withAdded(const AnswerInput(''));
+answers = answers.withUpdatedAt(0, (answer) => answer.updated('Yes'));
+answers = answers.withRemovedAt(1);
+answers = answers.withAllUpdated(
+  (answer) => answer.updated(answer.value.trim()),
+);
+```
 
-- **Profile** (basic form): text inputs validated with form_builder_validators, form-level validity
-  and submit state, and an email that's validated only while notifications are on
-  ([example/lib/features/profile](example/lib/features/profile))
-- **Delivery** (dependent fields): the selected delivery method decides which fields are shown and
-  validated, with each method's inputs in its own variant of a sealed form state
-  ([example/lib/features/delivery](example/lib/features/delivery))
-- **Pricing** (values set from code): quantity, unit price and total price recalculate one
-  another, so inputs are updated programmatically, not only by typing
-  ([example/lib/features/pricing](example/lib/features/pricing))
-- **Survey builder** (dynamic form): users add and remove questions and answers, and group inputs
-  enforce rules across a list, such as at least two distinct answers, using custom validators with
-  translated messages ([example/lib/features/survey_builder](example/lib/features/survey_builder))
+`answers.displayError` is only about the list itself, so show it under the list. Each item still has
+its own `displayError`, while `answers.isValid` covers both.
+
+On submit, mark every item to show the errors of the list and of all its items:
+
+```dart
+answers = answers.withAllUpdated((answer) => answer.toDirty());
+```
+
+`answers.toDirty()` alone marks only the list. When the items are forms, give the form its own
+`toDirty` that marks its inputs, and use it the same way.
+
+### 6. Sharing a base input
+
+Once you have a few inputs, move the common part to a base class:
+
+```dart
+abstract class const Input<T>(super.value, {super.status})
+    extends Inputz<T, String>
+    implements Updatable<T>;
+```
+
+Your inputs can then simply extend `Input<String>`. The error type is chosen in one place, and every
+input has to provide `updated`.
+
+### 7. Organizing inputs and validators
+
+inputz doesn't decide where your code lives. As the app grows, two choices are worth making early.
+
+**Shared inputs or new ones for each screen.** A field that means the same everywhere, such as an
+email, can be a single `EmailInput` for the whole app, so its rules are written once. You can also
+give every screen its own inputs, which keeps screens independent: changing a rule in one doesn't
+affect the others. It's up to your project, and you can mix both. The example app does: it shares
+[`EmailInput`](example/lib/common/models/email_input.dart) between two forms and keeps
+[the delivery inputs](example/lib/features/delivery/ui/models/delivery_inputs.dart) next to their
+screen.
+
+**One class for validators.** Whichever you choose, the same rules come back in many inputs. Gather
+them in one class:
+
+```dart
+abstract final class Validators {
+  static Validator<String, String> required() =>
+      (value) => value.isEmpty ? 'Required' : null;
+
+  static Validator<String, String> maxLength(int max) =>
+      (value) => value.length > max ? 'Use up to $max characters' : null;
+}
+```
+
+An input then only lists the rules it needs, and the messages stay the same across the app:
+
+```dart
+class const NameInput(super.value, {super.status}) extends Input<String> {
+  @override
+  NameInput updated(String value) => NameInput(value, status: .dirty);
+
+  @override
+  List<Validator<String, String>> get validators => [
+    Validators.required(),
+    Validators.maxLength(50),
+  ];
+}
+```
+
+See [`Validators`](example/lib/common/validators/validators.dart) in the example app, where rules
+for lists have translated messages.
+
+## Using it with other packages
+
+inputz has no opinion on the rest of your stack: inputs are immutable classes and validators are
+plain functions. These packages fit especially well.
+
+### freezed
+
+`Inputz` doesn't define `==`, because only your class knows all of its fields. State management
+libraries such as bloc compare states to skip needless rebuilds, so it's worth adding.
+[freezed](https://pub.dev/packages/freezed) generates it together with `copyWith`, for inputs and
+forms alike. It is the setup we recommend.
+
+An input is a [classic class](https://pub.dev/packages/freezed#classic-classes), here extending the
+`Input` from [step 6](#6-sharing-a-base-input):
+
+```dart
+@freezed
+class const NameInput(super.value, {super.status})
+    extends Input<String>
+    with _$NameInput {
+  @override
+  NameInput updated(String value) => copyWith(value: value, status: .dirty);
+
+  @override
+  List<Validator<String, String>> get validators => [
+    (value) => value.isEmpty ? 'Required' : null,
+    (value) => value.length > 50 ? 'Use up to 50 characters' : null,
+  ];
+}
+```
+
+With `copyWith`, `updated` keeps any extra fields of the input on its own.
+
+A form looks like the one from [step 3](#3-combining-inputs-into-a-form), minus the handwritten
+`copyWith`:
+
+```dart
+@freezed
+class const ProfileForm({
+  final NameInput name = const NameInput(''),
+  final EmailInput email = const EmailInput(''),
+  final bool notifyMe = false,
+  final Submission<SaveResult> submission = const .initial(),
+}) with _$ProfileForm, InputzGroup {
+  @override
+  List<Validatable> get inputs => [name, if (notifyMe) email];
+}
+```
+
+For a form with variants, use a sealed class with `const factory` constructors, like
+[`DeliveryFormState`](example/lib/features/delivery/ui/models/delivery_form_state.dart) in the example
+app.
+
+### form_builder_validators
+
+[form_builder_validators](https://pub.dev/packages/form_builder_validators) is a large set of
+ready-made validators. When your error type is `String`, put them straight on the list, next to your
+own:
+
+```dart
+@override
+List<Validator<String, String>> get validators => [
+  FormBuilderValidators.required(),
+  FormBuilderValidators.maxLength(50),
+  (value) => value.contains('@') ? 'Enter a name, not an email' : null,
+];
+```
+
+Their messages are already translated. Add `FormBuilderLocalizations.delegate` to the
+`localizationsDelegates` of your app to follow its language; without it they are in English.
+
+### bloc
+
+A form is an ordinary immutable state, so a cubit only has to replace the input that changed.
+`submit` is the same as in [step 4](#4-submitting-the-form):
+
+```dart
+class ProfileCubit(final ProfileRepository _repository)
+    extends Cubit<ProfileForm> {
+  this : super(const ProfileForm());
+
+  void nameChanged(String value) =>
+      emit(state.copyWith(name: state.name.updated(value)));
+
+  void emailChanged(String value) =>
+      emit(state.copyWith(email: state.email.updated(value)));
+
+  void notifyMeChanged({required bool enabled}) =>
+      emit(state.copyWith(notifyMe: enabled));
+
+  Future<void> submit() async {
+    if (state.submission.isPending) return;
+
+    if (state.isNotValid) {
+      emit(
+        state.copyWith(
+          name: state.name.toDirty(),
+          email: state.notifyMe ? state.email.toDirty() : state.email,
+        ),
+      );
+      return;
+    }
+
+    emit(state.copyWith(submission: const .pending()));
+
+    try {
+      final result = await _repository.save(state);
+      if (isClosed) return;
+
+      emit(state.copyWith(submission: .completed(result)));
+    } on Exception {
+      if (isClosed) return;
+      emit(state.copyWith(submission: const .completed(.failed)));
+    }
+  }
+}
+```
+
+Any other state management works the same way.
+
+### equatable
+
+If you'd rather not generate code, [equatable](https://pub.dev/packages/equatable) covers equality.
+List `value`, `status` and any extra fields in `props`:
+
+```dart
+class const NameInput(super.value, {super.status})
+    extends Input<String>
+    with Equatable {
+  // updated and validators stay the same as in step 1
+
+  @override
+  List<Object?> get props => [value, status];
+}
+```
+
+## Example app
+
+The [example](example) app puts it all together with flutter_bloc, freezed and
+form_builder_validators:
+
+- [Profile](example/lib/features/profile): a basic form with an email that counts only while
+  notifications are on
+- [Delivery](example/lib/features/delivery): the selected delivery method decides which fields are
+  shown, using nested forms
+- [Pricing](example/lib/features/pricing): quantity, unit price and total price recalculate one
+  another
+- [Survey builder](example/lib/features/survey_builder): questions and answers added and removed by
+  the user, with rules for whole lists
 
 [license_badge]: https://img.shields.io/badge/license-MIT-blue.svg
 

@@ -19,14 +19,14 @@ class ProfileCubit(final ProfileRepository _repository)
   this : super(const ProfileState());
 
   void handleEvent(ProfileEvent event) {
-    if (state.submit.isPending) return;
+    if (state.submission.isPending) return;
 
     switch (event) {
       case _NameChanged(:final value):
-        emit(state.copyWith(name: state.name.update(value)));
+        emit(state.copyWith(name: state.name.updated(value)));
 
       case _EmailChanged(:final value):
-        emit(state.copyWith(email: state.email.update(value)));
+        emit(state.copyWith(email: state.email.updated(value)));
 
       case _NotifyMeChanged(:final enabled):
         emit(state.copyWith(notifyMe: enabled));
@@ -35,14 +35,14 @@ class ProfileCubit(final ProfileRepository _repository)
         if (state.isValid) {
           unawaited(_submit());
         } else {
-          emit(state.markAllAsDirty());
+          emit(state.toDirty());
         }
     }
   }
 
   Future<void> _submit() async {
     final name = state.name.value;
-    emit(state.copyWith(submit: const .pending()));
+    emit(state.copyWith(submission: const .pending()));
 
     try {
       await _repository.save(
@@ -50,10 +50,10 @@ class ProfileCubit(final ProfileRepository _repository)
         email: state.notifyMe ? state.email.value : null,
       );
       if (isClosed) return;
-      emit(state.copyWith(submit: .result(.ok('Profile saved, $name'))));
+      emit(state.copyWith(submission: .completed(.ok('Profile saved, $name'))));
     } on Exception catch (error) {
       if (isClosed) return;
-      emit(state.copyWith(submit: .result(.error(error))));
+      emit(state.copyWith(submission: .completed(.error(error))));
     }
   }
 }

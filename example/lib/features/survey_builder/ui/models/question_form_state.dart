@@ -9,30 +9,23 @@ part 'question_form_state.freezed.dart';
 
 /// [id] keeps the question's card in place when another one is removed.
 @freezed
-abstract class QuestionFormState with _$QuestionFormState, InputzMixin {
-  const factory({
-    required int id,
-    @Default(QuestionTextInput('')) QuestionTextInput text,
-    @Default(AnswersInput([AnswerInput(''), AnswerInput('', id: 1)]))
-    AnswersInput answers,
-  }) = _QuestionFormState;
-
-  const new _();
-
-  /// The group and each answer in it, so both rules and texts count.
+class const QuestionFormState({
+  required final int id,
+  final QuestionTextInput text = const QuestionTextInput(''),
+  final AnswersInput answers = const AnswersInput([
+    AnswerInput(''),
+    AnswerInput('', id: 1),
+  ]),
+}) with _$QuestionFormState, InputzGroup {
+  /// The answers group brings each answer along, so both its rules and the
+  /// texts count.
   @override
-  List<Inputz<dynamic, dynamic>> get inputs => [
-    text,
-    answers,
-    ...answers.value,
-  ];
+  List<Validatable> get inputs => [text, answers];
 
   /// Shows errors on untouched fields too.
-  QuestionFormState markAllAsDirty() => copyWith(
+  QuestionFormState toDirty() => copyWith(
     text: text.toDirty(),
-    answers: answers.update([
-      for (final answer in answers.value) answer.toDirty(),
-    ]),
+    answers: answers.withAllUpdated((e) => e.toDirty()),
   );
 }
 
@@ -41,7 +34,7 @@ class const QuestionTextInput(super.value, {super.status})
     extends Input<String>
     with _$QuestionTextInput {
   @override
-  QuestionTextInput update(String value) =>
+  QuestionTextInput updated(String value) =>
       copyWith(value: value, status: .dirty);
 
   @override
@@ -56,7 +49,7 @@ class const AnswerInput(super.value, {super.status, final int id = 0})
     extends Input<String>
     with _$AnswerInput {
   @override
-  AnswerInput update(String value) => copyWith(value: value, status: .dirty);
+  AnswerInput updated(String value) => copyWith(value: value, status: .dirty);
 
   @override
   List<Validator<String, String>> get validators => [
@@ -65,13 +58,16 @@ class const AnswerInput(super.value, {super.status, final int id = 0})
 }
 
 /// A group: its value is the answer inputs, its validators check them
-/// together. Each answer still validates its own text.
+/// together, and its validity covers each answer through [inputs].
 @freezed
 class const AnswersInput(super.value, {super.status})
     extends Input<List<AnswerInput>>
-    with _$AnswersInput {
+    with _$AnswersInput, InputzGroup {
   @override
-  AnswersInput update(List<AnswerInput> value) =>
+  List<Validatable> get inputs => value;
+
+  @override
+  AnswersInput updated(List<AnswerInput> value) =>
       copyWith(value: value, status: .dirty);
 
   @override

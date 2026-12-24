@@ -19,14 +19,14 @@ part 'delivery_state.dart';
 
 class DeliveryCubit(final DeliveryRepository _repository)
     extends Cubit<DeliveryState> {
-  this : super(const DeliveryState());
+  this : super(const DeliveryState(details: .courier()));
 
   void handleEvent(DeliveryEvent event) {
-    if (state.submit.isPending) return;
+    if (state.submission.isPending) return;
 
     switch (event) {
       case _EmailChanged(:final value):
-        emit(state.copyWith(email: state.email.update(value)));
+        emit(state.copyWith(email: state.email.updated(value)));
 
       case _MethodChanged(:final method):
         if (method == state.details.method) return;
@@ -34,44 +34,44 @@ class DeliveryCubit(final DeliveryRepository _repository)
 
       case _StreetChanged(:final value):
         _updateDetails<CourierFormState>(
-          (details) => details.copyWith(street: details.street.update(value)),
+          (details) => details.copyWith(street: details.street.updated(value)),
         );
 
       case _PostalCodeChanged(:final value):
         _updateDetails<CourierFormState>(
           (details) =>
-              details.copyWith(postalCode: details.postalCode.update(value)),
+              details.copyWith(postalCode: details.postalCode.updated(value)),
         );
 
       case _CityChanged(:final value):
         _updateDetails<CourierFormState>(
-          (details) => details.copyWith(city: details.city.update(value)),
+          (details) => details.copyWith(city: details.city.updated(value)),
         );
 
       case _LockerCodeChanged(:final value):
         _updateDetails<ParcelLockerFormState>(
           (details) =>
-              details.copyWith(lockerCode: details.lockerCode.update(value)),
+              details.copyWith(lockerCode: details.lockerCode.updated(value)),
         );
 
       case _InvoiceChanged(:final enabled):
         emit(state.copyWith(invoice: enabled));
 
       case _TaxIdChanged(:final value):
-        emit(state.copyWith(taxId: state.taxId.update(value)));
+        emit(state.copyWith(taxId: state.taxId.updated(value)));
 
       case _Submitted():
         if (state.isValid) {
           unawaited(_submit());
         } else {
-          emit(state.markAllAsDirty());
+          emit(state.toDirty());
         }
     }
   }
 
   Future<void> _submit() async {
     final email = state.email.value;
-    emit(state.copyWith(submit: const .pending()));
+    emit(state.copyWith(submission: const .pending()));
 
     try {
       final orderNumber = await _repository.order(
@@ -83,12 +83,12 @@ class DeliveryCubit(final DeliveryRepository _repository)
 
       emit(
         state.copyWith(
-          submit: .result(.ok('Order $orderNumber sent to $email')),
+          submission: .completed(.ok('Order $orderNumber sent to $email')),
         ),
       );
     } on Exception catch (error) {
       if (isClosed) return;
-      emit(state.copyWith(submit: .result(.error(error))));
+      emit(state.copyWith(submission: .completed(.error(error))));
     }
   }
 

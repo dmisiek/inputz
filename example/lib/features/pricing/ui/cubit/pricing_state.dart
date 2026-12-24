@@ -1,25 +1,17 @@
 part of 'pricing_cubit.dart';
 
 @freezed
-abstract class PricingState with _$PricingState, InputzMixin {
-  const factory({
-    @Default(QuantityInput('1')) QuantityInput quantity,
-    @Default(PriceInput('')) PriceInput unitPrice,
-    @Default(PriceInput('')) PriceInput totalPrice,
-    @Default(Submit<Result<String>>.initial()) Submit<Result<String>> submit,
-  }) = _PricingState;
-
-  const new _();
-
+class const PricingState({
+  final QuantityInput quantity = const QuantityInput('1'),
+  final PriceInput unitPrice = const PriceInput(''),
+  final PriceInput totalPrice = const PriceInput(''),
+  final Submission<Result<String>> submission = const .initial(),
+}) with _$PricingState, InputzGroup {
   @override
-  List<Inputz<dynamic, dynamic>> get inputs => [
-    quantity,
-    unitPrice,
-    totalPrice,
-  ];
+  List<Validatable> get inputs => [quantity, unitPrice, totalPrice];
 
   /// Shows errors on untouched fields too.
-  PricingState markAllAsDirty() => copyWith(
+  PricingState toDirty() => copyWith(
     quantity: quantity.toDirty(),
     unitPrice: unitPrice.toDirty(),
     totalPrice: totalPrice.toDirty(),
