@@ -169,11 +169,11 @@ Submitting then comes down to three steps:
 
 ```dart
 Future<void> submit() async {
-  // 1. Not valid: show the errors of all fields.
+  // 1. Not valid: show the errors of the fields that count.
   if (form.isNotValid) {
     form = form.copyWith(
       name: form.name.toDirty(),
-      email: form.email.toDirty(),
+      email: form.notifyMe ? form.email.toDirty() : form.email,
     );
     return;
   }
@@ -391,7 +391,7 @@ class ProfileCubit(final ProfileRepository _repository)
       emit(
         state.copyWith(
           name: state.name.toDirty(),
-          email: state.email.toDirty(),
+          email: state.notifyMe ? state.email.toDirty() : state.email,
         ),
       );
       return;
