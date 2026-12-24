@@ -247,6 +247,49 @@ abstract class const Input<T>(super.value, {super.status})
 Your inputs can then simply extend `Input<String>`. The error type is chosen in one place, and every
 input has to provide `updated`.
 
+### 7. Organizing inputs and validators
+
+inputz doesn't decide where your code lives. As the app grows, two choices are worth making early.
+
+**Shared inputs or new ones for each screen.** A field that means the same everywhere, such as an
+email, can be a single `EmailInput` for the whole app, so its rules are written once. You can also
+give every screen its own inputs, which keeps screens independent: changing a rule in one doesn't
+affect the others. It's up to your project, and you can mix both. The example app does: it shares
+[`EmailInput`](example/lib/common/models/email_input.dart) between two forms and keeps
+[the delivery inputs](example/lib/features/delivery/ui/models/delivery_inputs.dart) next to their
+screen.
+
+**One class for validators.** Whichever you choose, the same rules come back in many inputs. Gather
+them in one class:
+
+```dart
+abstract final class Validators {
+  static Validator<String, String> required() =>
+      (value) => value.isEmpty ? 'Required' : null;
+
+  static Validator<String, String> maxLength(int max) =>
+      (value) => value.length > max ? 'Use up to $max characters' : null;
+}
+```
+
+An input then only lists the rules it needs, and the messages stay the same across the app:
+
+```dart
+class const NameInput(super.value, {super.status}) extends Input<String> {
+  @override
+  NameInput updated(String value) => NameInput(value, status: .dirty);
+
+  @override
+  List<Validator<String, String>> get validators => [
+    Validators.required(),
+    Validators.maxLength(50),
+  ];
+}
+```
+
+See [`Validators`](example/lib/common/validators/validators.dart) in the example app, where rules
+for lists have translated messages.
+
 ## Using it with other packages
 
 inputz has no opinion on the rest of your stack: inputs are immutable classes and validators are
