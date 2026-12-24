@@ -416,7 +416,7 @@ class ProfileCubit(final ProfileRepository _repository)
     try {
       final result = await _repository.save(state);
       if (isClosed) return;
-      
+
       emit(state.copyWith(submission: .completed(result)));
     } on Exception {
       if (isClosed) return;
