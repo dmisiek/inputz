@@ -15,8 +15,11 @@ name.value; // 'Anna'
 name.isValid; // true
 ```
 
-Inputs combine into forms, forms can be nested, and no code generation is required. The idea comes
-from [formz](https://pub.dev/packages/formz).
+- Errors can be of any type: a `String`, an enum or a class of your own.
+- Inputs combine into forms, and forms can be nested.
+- No codegen required, but it plays nicely with it, e.g. [freezed](#freezed).
+
+The idea comes from [formz](https://pub.dev/packages/formz).
 
 Prefer reading code? See the [example app](example) with four complete forms.
 
@@ -38,7 +41,9 @@ dependencies:
 
 ## Building a form
 
-This section uses only inputz and builds a profile form step by step.
+This section uses only inputz and builds a profile form step by step. Once you know the basics, see
+[Using it with other packages](#using-it-with-other-packages): they make the work much easier, e.g.
+freezed writes `copyWith` for you and form_builder_validators has the common validators ready.
 
 > The snippets use primary constructors, which need Dart 3.13. On older versions, write regular
 > constructors instead; inputz itself works from Dart 3.10.
@@ -122,15 +127,15 @@ class const ProfileForm({
   final EmailInput email = const EmailInput(''),
   final bool notifyMe = false,
 }) with InputzGroup {
+  @override
+  List<Validatable> get inputs => [name, if (notifyMe) email];
+
   ProfileForm copyWith({NameInput? name, EmailInput? email, bool? notifyMe}) =>
       ProfileForm(
         name: name ?? this.name,
         email: email ?? this.email,
         notifyMe: notifyMe ?? this.notifyMe,
       );
-
-  @override
-  List<Validatable> get inputs => [name, if (notifyMe) email];
 }
 ```
 
@@ -205,6 +210,9 @@ class const AnswersInput(super.value, {super.status})
     with InputzGroup
     implements Updatable<List<AnswerInput>> {
   @override
+  List<Validatable> get inputs => value;
+
+  @override
   AnswersInput updated(List<AnswerInput> value) =>
       AnswersInput(value, status: .dirty);
 
@@ -212,9 +220,6 @@ class const AnswersInput(super.value, {super.status})
   List<Validator<List<AnswerInput>, String>> get validators => [
     (answers) => answers.length < 2 ? 'Add at least two answers' : null,
   ];
-
-  @override
-  List<Validatable> get inputs => value;
 }
 ```
 
