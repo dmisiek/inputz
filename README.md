@@ -169,6 +169,8 @@ Submitting then comes down to three steps:
 
 ```dart
 Future<void> submit() async {
+  if (form.submission.isPending) return;
+
   // 1. Not valid: show the errors of the fields that count.
   if (form.isNotValid) {
     form = form.copyWith(
@@ -237,8 +239,8 @@ answers = answers.withAllUpdated(
 `answers.displayError` is only about the list itself, so show it under the list. Each item still has
 its own `displayError`, while `answers.isValid` covers both.
 
-On submit, `answers.toDirty()` shows the errors of the list and of all its items. If the items are
-forms, not inputs, it marks only the list, so change each of them with `withAllUpdated` instead.
+On submit, `answers.toDirty()` shows the errors of the list and of all its items. Items that are
+forms, not inputs, stay unchanged, so mark each of them with `withAllUpdated` instead.
 
 ### 6. Sharing a base input
 
@@ -387,6 +389,8 @@ class ProfileCubit(final ProfileRepository _repository)
       emit(state.copyWith(notifyMe: enabled));
 
   Future<void> submit() async {
+    if (state.submission.isPending) return;
+
     if (state.isNotValid) {
       emit(
         state.copyWith(
