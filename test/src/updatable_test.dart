@@ -28,6 +28,26 @@ class _GroupsInput extends Inputz<List<_CountsInput>, String>
   List<Validator<List<_CountsInput>, String>> get validators => const [];
 }
 
+/// A list of both inputs and form states.
+class _MixedInputs extends Inputz<List<Validatable>, String>
+    implements Updatable<List<Validatable>> {
+  const _MixedInputs(super.value, {super.status});
+
+  @override
+  _MixedInputs updated(List<Validatable> value) =>
+      _MixedInputs(value, status: .dirty);
+
+  @override
+  List<Validator<List<Validatable>, String>> get validators => const [];
+}
+
+class _Form with InputzGroup {
+  const _Form(this.inputs);
+
+  @override
+  final List<Validatable> inputs;
+}
+
 void main() {
   test('toDirty keeps the value and shows error', () {
     final input = const CountInput(101).toDirty();
@@ -55,6 +75,13 @@ void main() {
     expect(groups.isDirty, isTrue);
     expect(groups.value.single.isDirty, isTrue);
     expect(groups.value.single.value.single.displayError, CountError.tooBig);
+  });
+
+  test('toDirty marks only the updatable items of a mixed list', () {
+    const form = _Form([CountInput(101)]);
+    final mixed = const _MixedInputs([CountInput(101), form]).toDirty();
+    expect(mixed.isDirty, isTrue);
+    expect(mixed.value, [const CountInput(101).updated(101), same(form)]);
   });
 
   group('list helpers', () {

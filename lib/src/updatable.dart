@@ -20,12 +20,12 @@ extension ToDirty<I extends Updatable<Object?>> on I {
   /// On a list input, [Updatable] items become dirty too, at any depth.
   I toDirty() {
     final value = this.value;
-    if (value is! List<Updatable<Object?>>) return updated(value) as I;
+    if (value is! List<Object?>) return updated(value) as I;
 
     // toList keeps the item type, which a list literal would lose.
     final items = value.toList();
     for (final (index, item) in value.indexed) {
-      items[index] = item.toDirty();
+      if (item is Updatable<Object?>) items[index] = item.toDirty();
     }
     return updated(items) as I;
   }
