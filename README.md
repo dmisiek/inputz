@@ -182,10 +182,14 @@ Future<void> submit() async {
 
   // 2. Valid: start saving.
   form = form.copyWith(submission: const .pending());
-  final result = await save(form);
 
-  // 3. Keep the result.
-  form = form.copyWith(submission: .completed(result));
+  // 3. Keep the result, also when saving throws.
+  try {
+    final result = await save(form);
+    form = form.copyWith(submission: .completed(result));
+  } on Exception {
+    form = form.copyWith(submission: const .completed(.failed));
+  }
 }
 ```
 
@@ -408,10 +412,16 @@ class ProfileCubit(final ProfileRepository _repository)
     }
 
     emit(state.copyWith(submission: const .pending()));
-    final result = await _repository.save(state);
-    if (isClosed) return;
-    
-    emit(state.copyWith(submission: .completed(result)));
+
+    try {
+      final result = await _repository.save(state);
+      if (isClosed) return;
+      
+      emit(state.copyWith(submission: .completed(result)));
+    } on Exception {
+      if (isClosed) return;
+      emit(state.copyWith(submission: const .completed(.failed)));
+    }
   }
 }
 ```
