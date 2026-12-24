@@ -12,6 +12,6 @@ class const ProfileState({
   List<Validatable> get inputs => [name, if (notifyMe) email];
 
   /// Shows errors on untouched fields of the visible inputs only.
-  ProfileState markAllAsDirty() =>
+  ProfileState toDirty() =>
       copyWith(name: name.toDirty(), email: notifyMe ? email.toDirty() : email);
 }

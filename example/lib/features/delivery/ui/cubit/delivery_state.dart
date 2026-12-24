@@ -13,9 +13,9 @@ class const DeliveryState({
   List<Validatable> get inputs => [email, details, if (invoice) taxId];
 
   /// Shows errors on untouched fields of the visible inputs only.
-  DeliveryState markAllAsDirty() => copyWith(
+  DeliveryState toDirty() => copyWith(
     email: email.toDirty(),
-    details: details.markAllAsDirty(),
+    details: details.toDirty(),
     taxId: invoice ? taxId.toDirty() : taxId,
   );
 }

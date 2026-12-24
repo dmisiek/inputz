@@ -13,10 +13,8 @@ class const SurveyBuilderState({
   List<Validatable> get inputs => [title, questions];
 
   /// Shows errors on untouched fields too.
-  SurveyBuilderState markAllAsDirty() => copyWith(
+  SurveyBuilderState toDirty() => copyWith(
     title: title.toDirty(),
-    questions: questions.updated([
-      for (final question in questions.value) question.markAllAsDirty(),
-    ]),
+    questions: questions.withAllUpdated((e) => e.toDirty()),
   );
 }

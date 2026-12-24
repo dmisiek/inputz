@@ -35,7 +35,7 @@ class ProfileCubit(final ProfileRepository _repository)
         if (state.isValid) {
           unawaited(_submit());
         } else {
-          emit(state.markAllAsDirty());
+          emit(state.toDirty());
         }
     }
   }

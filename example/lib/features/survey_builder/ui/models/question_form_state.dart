@@ -23,12 +23,8 @@ class const QuestionFormState({
   List<Validatable> get inputs => [text, answers];
 
   /// Shows errors on untouched fields too.
-  QuestionFormState markAllAsDirty() => copyWith(
-    text: text.toDirty(),
-    answers: answers.updated([
-      for (final answer in answers.value) answer.toDirty(),
-    ]),
-  );
+  QuestionFormState toDirty() =>
+      copyWith(text: text.toDirty(), answers: answers.toDirty());
 }
 
 @freezed

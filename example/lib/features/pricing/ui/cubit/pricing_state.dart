@@ -11,7 +11,7 @@ class const PricingState({
   List<Validatable> get inputs => [quantity, unitPrice, totalPrice];
 
   /// Shows errors on untouched fields too.
-  PricingState markAllAsDirty() => copyWith(
+  PricingState toDirty() => copyWith(
     quantity: quantity.toDirty(),
     unitPrice: unitPrice.toDirty(),
     totalPrice: totalPrice.toDirty(),

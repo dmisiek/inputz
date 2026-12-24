@@ -46,7 +46,7 @@ sealed class DeliveryFormState with _$DeliveryFormState, InputzGroup {
   };
 
   /// Shows errors on untouched fields too.
-  DeliveryFormState markAllAsDirty() => switch (this) {
+  DeliveryFormState toDirty() => switch (this) {
     final CourierFormState details => details.copyWith(
       street: details.street.toDirty(),
       postalCode: details.postalCode.toDirty(),
