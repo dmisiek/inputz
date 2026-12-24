@@ -15,6 +15,19 @@ class _CountsInput extends Inputz<List<CountInput>, String>
   List<Validator<List<CountInput>, String>> get validators => const [];
 }
 
+/// A list of list inputs.
+class _GroupsInput extends Inputz<List<_CountsInput>, String>
+    implements Updatable<List<_CountsInput>> {
+  const _GroupsInput(super.value, {super.status});
+
+  @override
+  _GroupsInput updated(List<_CountsInput> value) =>
+      _GroupsInput(value, status: .dirty);
+
+  @override
+  List<Validator<List<_CountsInput>, String>> get validators => const [];
+}
+
 void main() {
   test('toDirty keeps the value and shows error', () {
     final input = const CountInput(101).toDirty();
@@ -34,6 +47,14 @@ void main() {
       CountError.tooBig,
       CountError.required,
     ]);
+  });
+
+  test('toDirty reaches the items of nested list inputs', () {
+    const counts = _CountsInput([CountInput(101)]);
+    final groups = const _GroupsInput([counts]).toDirty();
+    expect(groups.isDirty, isTrue);
+    expect(groups.value.single.isDirty, isTrue);
+    expect(groups.value.single.value.single.displayError, CountError.tooBig);
   });
 
   group('list helpers', () {

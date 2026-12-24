@@ -16,18 +16,19 @@ abstract interface class Updatable<T> {
 /// Adds [toDirty] to every [Updatable] input.
 extension ToDirty<I extends Updatable<Object?>> on I {
   /// Returns a dirty copy with the same value, e.g. to show errors on submit.
-  I toDirty() => updated(value) as I;
-}
+  ///
+  /// On a list input, [Updatable] items become dirty too, at any depth.
+  I toDirty() {
+    final value = this.value;
+    if (value is! List<Updatable<Object?>>) return updated(value) as I;
 
-/// Makes [toDirty] cover the items too on every [Updatable] list input whose
-/// items are [Updatable] as well.
-extension ToDirtyList<
-  I extends Updatable<List<C>>,
-  C extends Updatable<Object?>
->
-    on I {
-  /// Returns a dirty copy with all items dirty, e.g. to show errors on submit.
-  I toDirty() => updated([for (final item in value) item.toDirty()]) as I;
+    // toList keeps the item type, which a list literal would lose.
+    final items = value.toList();
+    for (final (index, item) in value.indexed) {
+      items[index] = item.toDirty();
+    }
+    return updated(items) as I;
+  }
 }
 
 /// Adds [withAdded], [withRemovedAt], [withUpdatedAt] and [withAllUpdated] to
