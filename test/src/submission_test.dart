@@ -40,6 +40,13 @@ void main() {
     expect(initial(), isNot(completed(null)));
   });
 
+  test('compares a list result by its items', () {
+    const completed = Submission<List<int>>.completed;
+    expect(completed([1]), completed([1]));
+    expect(completed([1]).hashCode, completed([1]).hashCode);
+    expect(completed([1]), isNot(completed([2])));
+  });
+
   test('prints its state and result', () {
     expect('${const Submission<int>.initial()}', 'Submission.initial()');
     expect('${const Submission<int>.pending()}', 'Submission.pending()');
