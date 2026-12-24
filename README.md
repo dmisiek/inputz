@@ -239,8 +239,14 @@ answers = answers.withAllUpdated(
 `answers.displayError` is only about the list itself, so show it under the list. Each item still has
 its own `displayError`, while `answers.isValid` covers both.
 
-On submit, `answers.toDirty()` shows the errors of the list and of all its items. Items that are
-forms, not inputs, stay unchanged, so mark each of them with `withAllUpdated` instead.
+On submit, mark every item to show the errors of the list and of all its items:
+
+```dart
+answers = answers.withAllUpdated((answer) => answer.toDirty());
+```
+
+`answers.toDirty()` alone marks only the list. When the items are forms, give the form its own
+`toDirty` that marks its inputs, and use it the same way.
 
 ### 6. Sharing a base input
 

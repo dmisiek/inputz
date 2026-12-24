@@ -17,18 +17,9 @@ abstract interface class Updatable<T> {
 extension ToDirty<I extends Updatable<Object?>> on I {
   /// Returns a dirty copy with the same value, e.g. to show errors on submit.
   ///
-  /// On a list input, [Updatable] items become dirty too, at any depth.
-  I toDirty() {
-    final value = this.value;
-    if (value is! List<Object?>) return updated(value) as I;
-
-    // toList keeps the item type, which a list literal would lose.
-    final items = value.toList();
-    for (final (index, item) in value.indexed) {
-      if (item is Updatable<Object?>) items[index] = item.toDirty();
-    }
-    return updated(items) as I;
-  }
+  /// On a list input, only the list itself becomes dirty. To mark its items
+  /// too, use `withAllUpdated((item) => item.toDirty())`.
+  I toDirty() => updated(value) as I;
 }
 
 /// Adds [withAdded], [withRemovedAt], [withUpdatedAt] and [withAllUpdated] to

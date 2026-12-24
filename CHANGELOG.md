@@ -12,8 +12,7 @@ Initial release.
 - `error`, `displayError` (the `error` once `status` is dirty), `isValid`, `isNotValid`, `isPure`,
   `isDirty`
 - `Updatable<T>`: optional interface for a single `updated(value)` that marks the input as dirty
-- `toDirty()` extension for `Updatable` inputs, which on a list input covers its `Updatable` items
-  too
+- `toDirty()` extension for `Updatable` inputs, which keeps the value and marks the input as dirty
 
 ### Forms and lists
 
