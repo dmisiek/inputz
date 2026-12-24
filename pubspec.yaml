@@ -9,7 +9,7 @@ environment:
 
 dependencies:
   collection: ^1.19.0
-  meta: ^1.19.0
+  meta: ^1.17.0
 
 dev_dependencies:
   equatable: ">=2.1.0 <4.0.0"
